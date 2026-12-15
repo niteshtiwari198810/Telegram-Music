@@ -8,11 +8,17 @@
     :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
     body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem 1rem 6rem; }
     .container { max-width: 720px; margin: 0 auto; }
-    h1 { font-size: 1.4rem; margin-bottom: 1rem; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    h1 { font-size: 1.4rem; margin: 0; }
+    .sync-box { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .refresh-btn { background: var(--card); color: var(--text); border: 1px solid #334155; padding: 0.35rem 0.7rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+    .refresh-btn:hover { border-color: var(--accent); }
     .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
     .tab { padding: 0.45rem 0.9rem; border: none; border-radius: 6px; background: var(--card); color: var(--muted); cursor: pointer; }
     .tab.active { background: var(--accent); color: #0f172a; font-weight: 600; }
     .card { background: var(--card); padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 0.65rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .card.playing { outline: 1px solid var(--accent); }
     .meta { min-width: 0; }
     .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sub { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
@@ -24,7 +30,15 @@
 </head>
 <body>
   <div class="container">
-    <h1>Telegram Music & Messages</h1>
+    <div class="header">
+      <h1>Telegram Music & Messages</h1>
+      <div class="sync-box">
+        <span class="dot" title="Auto-syncing every 10s"></span>
+        <span id="sync-status">Live</span>
+        <button class="refresh-btn" onclick="loadItems(true)">Refresh</button>
+      </div>
+    </div>
+
     <div class="tabs">
       <button class="tab active" onclick="setFilter('all', this)">All</button>
       <button class="tab" onclick="setFilter('audio', this)">Music</button>
@@ -41,15 +55,37 @@
   <script>
     const WORKER_URL = "https://tg-music-worker.tg-music-5476.workers.dev";
     let allItems = [];
+    let lastHash = "";
     let currentFilter = "all";
+    let activeFileId = null;
 
-    async function loadItems() {
+    const player = document.getElementById("audio-player");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadItems(manual = false) {
+      const statusEl = document.getElementById("sync-status");
+      if (manual) statusEl.innerText = "Syncing...";
+
       try {
-        const res = await fetch(`${WORKER_URL}/api/items`);
-        allItems = await res.json();
-        render();
+        const res = await fetch(`${WORKER_URL}/api/items`, { cache: "no-store" });
+        const freshItems = await res.json();
+        const freshHash = JSON.stringify(freshItems);
+
+        if (freshHash !== lastHash) {
+          allItems = freshItems;
+          lastHash = freshHash;
+          render();
+        }
+        statusEl.innerText = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
       } catch (err) {
-        document.getElementById("feed").innerText = "Failed to load feed.";
+        statusEl.innerText = "Sync error";
       }
     }
 
@@ -60,16 +96,33 @@
       render();
     }
 
-    function playTrack(fileId, title) {
-      const player = document.getElementById("audio-player");
-      player.src = `${WORKER_URL}/stream/${encodeURIComponent(fileId)}`;
+    function playTrackByIndex(index) {
+      const item = allItems[index];
+      if (!item || item.type !== "audio") return;
+
+      activeFileId = item.file_id;
+      player.src = `${WORKER_URL}/stream/${encodeURIComponent(item.file_id)}`;
       player.play();
-      document.getElementById("now-playing").innerText = title;
+      document.getElementById("now-playing").innerText = item.title || "Untitled";
+      render();
     }
+
+    // Auto-play next track in the list when current song finishes
+    player.addEventListener("ended", () => {
+      const audioTracks = allItems.filter(i => i.type === "audio");
+      const currentPos = audioTracks.findIndex(i => i.file_id === activeFileId);
+      if (currentPos !== -1 && currentPos + 1 < audioTracks.length) {
+        const nextTrack = audioTracks[currentPos + 1];
+        const nextGlobalIndex = allItems.findIndex(i => i.file_id === nextTrack.file_id);
+        playTrackByIndex(nextGlobalIndex);
+      }
+    });
 
     function render() {
       const feed = document.getElementById("feed");
-      const items = allItems.filter(i => currentFilter === "all" || i.type === currentFilter);
+      const items = allItems
+        .map((item, globalIndex) => ({ ...item, globalIndex }))
+        .filter(i => currentFilter === "all" || i.type === currentFilter);
 
       if (!items.length) {
         feed.innerHTML = "<p style='color:#94a3b8'>No items yet. Post in your Telegram channel!</p>";
@@ -78,20 +131,20 @@
 
       feed.innerHTML = items.map(item => {
         if (item.type === "audio") {
-          const safeTitle = (item.title || "Untitled").replace(/'/g, "\\'");
+          const isPlaying = item.file_id === activeFileId ? "playing" : "";
           return `
-            <div class="card">
+            <div class="card ${isPlaying}">
               <div class="meta">
-                <div class="title">${item.title}</div>
-                <div class="sub">${item.artist}${item.caption ? " • " + item.caption : ""}</div>
+                <div class="title">${escapeHtml(item.title || "Untitled")}</div>
+                <div class="sub">${escapeHtml(item.artist || "Unknown Artist")}${item.caption ? " • " + escapeHtml(item.caption) : ""}</div>
               </div>
-              <button class="play-btn" onclick="playTrack('${item.file_id}', '${safeTitle}')">Play</button>
+              <button class="play-btn" onclick="playTrackByIndex(${item.globalIndex})">Play</button>
             </div>`;
         }
         return `
           <div class="card">
             <div class="meta">
-              <div class="title" style="white-space:normal;font-weight:400">${item.caption}</div>
+              <div class="title" style="white-space:normal;font-weight:400">${escapeHtml(item.caption)}</div>
               <div class="sub">${new Date(item.created_at).toLocaleString()}</div>
             </div>
           </div>`;
@@ -99,6 +152,10 @@
     }
 
     loadItems();
+    setInterval(() => loadItems(false), 10000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) loadItems(false);
+    });
   </script>
 </body>
 </html>
