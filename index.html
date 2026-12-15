@@ -3,27 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Telegram Music & Feed</title>
+  <title>Telegram Media & Music Hub</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem 1rem 6rem; }
-    .container { max-width: 720px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-    h1 { font-size: 1.4rem; margin: 0; }
-    .sync-box { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: var(--muted); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
-    .refresh-btn { background: var(--card); color: var(--text); border: 1px solid #334155; padding: 0.35rem 0.7rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
-    .refresh-btn:hover { border-color: var(--accent); }
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    .tab { padding: 0.45rem 0.9rem; border: none; border-radius: 6px; background: var(--card); color: var(--muted); cursor: pointer; }
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --badge: #0284c733; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 1.25rem 1rem 6.5rem; }
+    .container { max-width: 760px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.9rem; }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .sync-box { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .btn-sm { background: var(--card); color: var(--text); border: 1px solid #334155; padding: 0.35rem 0.65rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+    .search-box { width: 100%; box-sizing: border-box; padding: 0.6rem 0.85rem; border-radius: 8px; border: 1px solid #334155; background: var(--card); color: var(--text); margin-bottom: 0.85rem; font-size: 0.9rem; }
+    .tabs, .cat-bar { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .tab { padding: 0.4rem 0.85rem; border: none; border-radius: 6px; background: var(--card); color: var(--muted); cursor: pointer; font-size: 0.85rem; }
     .tab.active { background: var(--accent); color: #0f172a; font-weight: 600; }
-    .card { background: var(--card); padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 0.65rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .cat-pill { padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid #334155; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.78rem; }
+    .cat-pill.active { border-color: var(--accent); color: var(--accent); background: var(--badge); }
+    #video-stage { display: none; background: #020617; border: 1px solid #334155; border-radius: 10px; padding: 0.75rem; margin-bottom: 1rem; }
+    #video-stage video { width: 100%; max-height: 420px; border-radius: 6px; background: #000; }
+    .video-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--accent); }
+    .card { background: var(--card); padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 0.6rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
     .card.playing { outline: 1px solid var(--accent); }
     .meta { min-width: 0; }
+    .title-row { display: flex; align-items: center; gap: 0.5rem; }
     .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sub { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+    .badge { font-size: 0.7rem; padding: 0.15rem 0.45rem; border-radius: 4px; background: var(--badge); color: var(--accent); flex-shrink: 0; }
+    .sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.25rem; }
     .play-btn { background: var(--accent); color: #0f172a; border: none; padding: 0.45rem 0.85rem; border-radius: 6px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
-    .player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; border-top: 1px solid #334155; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 1rem; }
+    .player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; border-top: 1px solid #334155; padding: 0.7rem 1rem; display: flex; align-items: center; gap: 1rem; }
     .player-bar audio { flex: 1; height: 36px; }
     #now-playing { font-size: 0.85rem; color: var(--accent); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   </style>
@@ -31,19 +38,33 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>Telegram Music & Messages</h1>
+      <h1>Telegram Media Hub</h1>
       <div class="sync-box">
-        <span class="dot" title="Auto-syncing every 10s"></span>
+        <span class="dot"></span>
         <span id="sync-status">Live</span>
-        <button class="refresh-btn" onclick="loadItems(true)">Refresh</button>
+        <button class="btn-sm" onclick="loadItems(true)">Refresh</button>
       </div>
     </div>
 
+    <input id="search" class="search-box" type="search" placeholder="Search songs, videos, artists, categories, or #tags..." oninput="render()" />
+
     <div class="tabs">
-      <button class="tab active" onclick="setFilter('all', this)">All</button>
-      <button class="tab" onclick="setFilter('audio', this)">Music</button>
-      <button class="tab" onclick="setFilter('message', this)">Messages</button>
+      <button class="tab active" onclick="setTypeFilter('all', this)">All</button>
+      <button class="tab" onclick="setTypeFilter('audio', this)">Music</button>
+      <button class="tab" onclick="setTypeFilter('video', this)">Videos</button>
+      <button class="tab" onclick="setTypeFilter('message', this)">Notes</button>
     </div>
+
+    <div id="category-bar" class="cat-bar"></div>
+
+    <div id="video-stage">
+      <div class="video-head">
+        <span id="video-title">Playing Video</span>
+        <button class="btn-sm" onclick="closeVideo()">Close Video</button>
+      </div>
+      <video id="video-player" controls playsinline></video>
+    </div>
+
     <div id="feed">Loading...</div>
   </div>
 
@@ -56,12 +77,14 @@
     const WORKER_URL = "https://tg-music-worker.tg-music-5476.workers.dev";
     let allItems = [];
     let lastHash = "";
-    let currentFilter = "all";
+    let typeFilter = "all";
+    let categoryFilter = "All";
     let activeFileId = null;
 
-    const player = document.getElementById("audio-player");
+    const audioPlayer = document.getElementById("audio-player");
+    const videoPlayer = document.getElementById("video-player");
 
-    function escapeHtml(str) {
+    function esc(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -81,70 +104,113 @@
         if (freshHash !== lastHash) {
           allItems = freshItems;
           lastHash = freshHash;
+          renderCategories();
           render();
         }
         statusEl.innerText = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
-      } catch (err) {
+      } catch {
         statusEl.innerText = "Sync error";
       }
     }
 
-    function setFilter(filter, btn) {
-      currentFilter = filter;
+    function setTypeFilter(type, btn) {
+      typeFilter = type;
       document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       render();
     }
 
-    function playTrackByIndex(index) {
-      const item = allItems[index];
-      if (!item || item.type !== "audio") return;
-
-      activeFileId = item.file_id;
-      player.src = `${WORKER_URL}/stream/${encodeURIComponent(item.file_id)}`;
-      player.play();
-      document.getElementById("now-playing").innerText = item.title || "Untitled";
+    function setCategoryFilter(cat) {
+      categoryFilter = cat;
+      renderCategories();
       render();
     }
 
-    // Auto-play next track in the list when current song finishes
-    player.addEventListener("ended", () => {
-      const audioTracks = allItems.filter(i => i.type === "audio");
-      const currentPos = audioTracks.findIndex(i => i.file_id === activeFileId);
-      if (currentPos !== -1 && currentPos + 1 < audioTracks.length) {
-        const nextTrack = audioTracks[currentPos + 1];
-        const nextGlobalIndex = allItems.findIndex(i => i.file_id === nextTrack.file_id);
-        playTrackByIndex(nextGlobalIndex);
+    function renderCategories() {
+      const bar = document.getElementById("category-bar");
+      const cats = ["All", ...new Set(allItems.map(i => i.category || "General"))];
+      bar.innerHTML = cats.map(c =>
+        `<button class="cat-pill ${c === categoryFilter ? "active" : ""}" onclick="setCategoryFilter('${esc(c)}')">${esc(c)}</button>`
+      ).join("");
+    }
+
+    function playMedia(index) {
+      const item = allItems[index];
+      if (!item || !item.file_id) return;
+      activeFileId = item.file_id;
+      const streamUrl = `${WORKER_URL}/stream/${encodeURIComponent(item.file_id)}`;
+
+      if (item.type === "video") {
+        audioPlayer.pause();
+        document.getElementById("video-stage").style.display = "block";
+        document.getElementById("video-title").innerText = item.title || "Video";
+        videoPlayer.src = streamUrl;
+        videoPlayer.play();
+      } else {
+        closeVideo();
+        audioPlayer.src = streamUrl;
+        audioPlayer.play();
+        document.getElementById("now-playing").innerText = item.title || "Untitled";
+      }
+      render();
+    }
+
+    function closeVideo() {
+      videoPlayer.pause();
+      videoPlayer.removeAttribute("src");
+      document.getElementById("video-stage").style.display = "none";
+    }
+
+    audioPlayer.addEventListener("ended", () => {
+      const tracks = allItems.filter(i => i.type === "audio");
+      const pos = tracks.findIndex(i => i.file_id === activeFileId);
+      if (pos !== -1 && pos + 1 < tracks.length) {
+        const nextIdx = allItems.findIndex(i => i.file_id === tracks[pos + 1].file_id);
+        playMedia(nextIdx);
       }
     });
 
     function render() {
       const feed = document.getElementById("feed");
+      const q = document.getElementById("search").value.toLowerCase().trim();
+
       const items = allItems
         .map((item, globalIndex) => ({ ...item, globalIndex }))
-        .filter(i => currentFilter === "all" || i.type === currentFilter);
+        .filter(i => typeFilter === "all" || i.type === typeFilter)
+        .filter(i => categoryFilter === "All" || (i.category || "General") === categoryFilter)
+        .filter(i => !q || `${i.title || ""} ${i.artist || ""} ${i.caption || ""} ${i.category || ""}`.toLowerCase().includes(q));
 
       if (!items.length) {
-        feed.innerHTML = "<p style='color:#94a3b8'>No items yet. Post in your Telegram channel!</p>";
+        feed.innerHTML = "<p style='color:#94a3b8'>No matching items found.</p>";
         return;
       }
 
       feed.innerHTML = items.map(item => {
-        if (item.type === "audio") {
-          const isPlaying = item.file_id === activeFileId ? "playing" : "";
+        const cat = esc(item.category || "General");
+        const isPlaying = item.file_id && item.file_id === activeFileId ? "playing" : "";
+
+        if (item.type === "audio" || item.type === "video") {
+          const btnLabel = item.type === "video" ? "Watch" : "Play";
           return `
             <div class="card ${isPlaying}">
               <div class="meta">
-                <div class="title">${escapeHtml(item.title || "Untitled")}</div>
-                <div class="sub">${escapeHtml(item.artist || "Unknown Artist")}${item.caption ? " • " + escapeHtml(item.caption) : ""}</div>
+                <div class="title-row">
+                  <div class="title">${esc(item.title || "Untitled")}</div>
+                  <span class="badge">${cat}</span>
+                </div>
+                <div class="sub">${esc(item.artist || "")}${item.caption ? " • " + esc(item.caption) : ""}</div>
               </div>
-              <button class="play-btn" onclick="playTrackByIndex(${item.globalIndex})">Play</button>
+              <button class="play-btn" onclick="playMedia(${item.globalIndex})">${btnLabel}</button>
             </div>`;
         }
+
         return `
           <div class="card">
             <div class="meta">
-              <div class="title" style="white-space:normal;font-weight:400">${escapeHtml(item.caption)}</div>
+              <div class="title-row">
+                <div class="title" style="white-space:normal;font-weight:400">${esc(item.caption)}</div>
+                <span class="badge">${cat}</span>
+              </div>
               <div class="sub">${new Date(item.created_at).toLocaleString()}</div>
             </div>
           </div>`;
