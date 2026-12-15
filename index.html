@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Telegram Media & Music Studio</title>
+  <title>Pulse • Telegram Music Player</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: "class",
@@ -23,287 +23,429 @@
   </script>
   <style>
     body {
-      background-color: #050811;
-      background-image:
-        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(56, 189, 248, 0.16), transparent),
-        radial-gradient(ellipse 60% 45% at 85% 5%, rgba(129, 140, 248, 0.14), transparent),
-        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(14, 165, 233, 0.08), transparent);
+      background-color: #05070e;
+      color: #f8fafc;
     }
     @keyframes eq {
-      0%, 100% { height: 4px; }
-      50% { height: 16px; }
+      0%, 100% { height: 3px; }
+      50% { height: 14px; }
     }
-    .eq-bar:nth-child(1) { animation: eq 0.75s ease-in-out infinite; }
-    .eq-bar:nth-child(2) { animation: eq 0.55s ease-in-out infinite 0.15s; }
-    .eq-bar:nth-child(3) { animation: eq 0.85s ease-in-out infinite 0.3s; }
-    .eq-bar:nth-child(4) { animation: eq 0.65s ease-in-out infinite 0.1s; }
+    .eq-bar:nth-child(1) { animation: eq 0.7s ease-in-out infinite; }
+    .eq-bar:nth-child(2) { animation: eq 0.5s ease-in-out infinite 0.15s; }
+    .eq-bar:nth-child(3) { animation: eq 0.8s ease-in-out infinite 0.3s; }
+    .eq-bar:nth-child(4) { animation: eq 0.6s ease-in-out infinite 0.1s; }
+
+    /* Custom sleek scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Custom sleek range slider */
-    input[type="range"].studio-range {
+    /* Custom range sliders */
+    input[type="range"].player-slider {
       -webkit-appearance: none;
       appearance: none;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       border-radius: 999px;
       height: 4px;
       cursor: pointer;
     }
-    input[type="range"].studio-range::-webkit-slider-thumb {
+    input[type="range"].player-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       width: 12px;
       height: 12px;
       border-radius: 50%;
       background: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
-      transition: transform 0.15s ease;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      transition: transform 0.12s ease;
     }
-    input[type="range"].studio-range:hover::-webkit-slider-thumb {
+    input[type="range"].player-slider:hover::-webkit-slider-thumb {
       transform: scale(1.25);
     }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen pb-36 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+<body class="h-[100dvh] flex flex-col overflow-hidden antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-  <!-- Toast Banner for Errors / >20MB Telegram Fallback -->
-  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-amber-400/40 p-4 shadow-2xl shadow-black/60 transition-all">
+  <!-- Dynamic Ambient Glow Backdrop -->
+  <div id="ambient-bg" class="pointer-events-none fixed inset-0 -z-10 transition-all duration-1000 opacity-60"
+    style="background: radial-gradient(circle at 25% 10%, rgba(14, 165, 233, 0.18), transparent 45%), radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15), transparent 45%);">
+  </div>
+
+  <!-- Notification / Large File Toast -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-white/15 p-4 shadow-2xl shadow-black/70">
     <div class="flex items-start gap-3">
-      <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-        </svg>
-      </div>
+      <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 mt-0.5 text-sm font-bold">♪</div>
       <div class="flex-1 min-w-0">
         <p id="toast-msg" class="text-xs font-medium text-slate-200 leading-relaxed"></p>
         <div class="flex items-center gap-2 mt-2.5">
-          <a id="toast-tg-link" href="#" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Open in Telegram ↗</a>
+          <a id="toast-tg-link" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Open in Telegram ↗</a>
           <button onclick="hideToast()" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-400 transition">Dismiss</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-9">
+  <!-- Main 3-Pane Workspace -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
 
-    <!-- Top Navigation Header -->
-    <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
-      <div class="flex items-center gap-3.5">
-        <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 via-indigo-500 to-purple-600 p-[1px] shadow-lg shadow-sky-500/20">
-          <div class="w-full h-full rounded-2xl bg-slate-950/80 backdrop-blur-sm flex items-center justify-center">
-            <svg class="w-6 h-6 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-            </svg>
-          </div>
+    <!-- LEFT SIDEBAR (Desktop) -->
+    <aside class="hidden md:flex w-64 shrink-0 flex-col bg-black/40 backdrop-blur-xl border-r border-white/10 p-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-2 mb-6">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
-              Media Studio
-            </h1>
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">
-              Cloud
-            </span>
-          </div>
-          <p id="library-summary" class="text-xs text-slate-400 mt-0.5">Connecting to Telegram archive...</p>
+          <span class="font-extrabold tracking-tight text-white text-base block leading-none">Pulse Player</span>
+          <span class="text-[10px] font-mono text-sky-400">@musics_man_07</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <a href="https://t.me/musics_man_07" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-300 transition">
-          <span>@musics_man_07</span>
-          <span class="text-slate-500">↗</span>
-        </a>
-
-        <div class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full">
-          <span class="relative flex h-2 w-2">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <span id="sync-status" class="text-xs font-mono text-slate-300">Live</span>
-          <button onclick="loadItems(true)" title="Sync now" class="ml-0.5 p-1 rounded-full hover:bg-white/10 text-slate-300 hover:text-sky-400 transition">
-            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          </button>
-        </div>
+      <!-- Library Nav -->
+      <div class="space-y-1 mb-6">
+        <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Library</div>
+        <button data-nav="all" onclick="selectNav('all', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-white transition">
+          <span class="flex items-center gap-2.5"><span>🏠</span> All Media</span>
+          <span id="nav-count-all" class="font-mono text-[11px] text-slate-400">0</span>
+        </button>
+        <button data-nav="audio" onclick="selectNav('audio', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition">
+          <span class="flex items-center gap-2.5"><span>🎵</span> Songs</span>
+          <span id="nav-count-audio" class="font-mono text-[11px] text-slate-500">0</span>
+        </button>
+        <button data-nav="favorites" onclick="selectNav('favorites', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition">
+          <span class="flex items-center gap-2.5"><span class="text-rose-400">♥</span> Liked Songs</span>
+          <span id="nav-count-favorites" class="font-mono text-[11px] text-slate-500">0</span>
+        </button>
+        <button data-nav="video" onclick="selectNav('video', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition">
+          <span class="flex items-center gap-2.5"><span>🎬</span> Videos</span>
+          <span id="nav-count-video" class="font-mono text-[11px] text-slate-500">0</span>
+        </button>
+        <button data-nav="message" onclick="selectNav('message', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition">
+          <span class="flex items-center gap-2.5"><span>📝</span> Notes</span>
+          <span id="nav-count-message" class="font-mono text-[11px] text-slate-500">0</span>
+        </button>
       </div>
-    </header>
 
-    <!-- Hero Now Playing Spotlight (Visible when an audio track is selected) -->
-    <section id="hero-stage" class="hidden mb-6 rounded-3xl bg-gradient-to-r from-slate-900/90 via-slate-900/70 to-indigo-950/50 backdrop-blur-xl border border-white/10 p-4 sm:p-5 shadow-2xl shadow-black/40">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-4 min-w-0">
-          <div id="hero-art" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shrink-0 shadow-xl flex items-center justify-center text-white font-extrabold text-xl border border-white/15 relative overflow-hidden"></div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 mb-1">
-              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/25">Now Playing</span>
-              <span id="hero-format" class="px-2 py-0.5 text-[10px] font-mono uppercase rounded-md bg-white/5 text-slate-300 border border-white/10">MP3</span>
-              <span id="hero-cat" class="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-indigo-500/20 text-indigo-300">Music</span>
-            </div>
-            <h2 id="hero-title" class="text-base sm:text-lg font-bold text-white truncate">Track Title</h2>
-            <p id="hero-artist" class="text-xs sm:text-sm text-slate-400 truncate mt-0.5">Artist Name</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-          <button id="hero-fav-btn" onclick="toggleCurrentFavorite()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition">
-            ♡ Favorite
-          </button>
-          <a id="hero-tg-btn" href="#" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition">
-            Telegram ↗
-          </a>
-        </div>
+      <!-- Auto-Generated Playlists (Categories) -->
+      <div class="flex-1 flex flex-col min-h-0">
+        <div class="px-2.5 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Smart Playlists</div>
+        <div id="sidebar-playlists" class="flex-1 overflow-y-auto space-y-1 pr-1"></div>
       </div>
-    </section>
 
-    <!-- Inline Theater Video Stage -->
-    <section id="video-stage" class="hidden mb-6 rounded-3xl bg-slate-950/90 backdrop-blur-xl border border-indigo-500/30 p-4 shadow-2xl shadow-indigo-950/40">
-      <div class="flex items-center justify-between gap-3 mb-3 px-1">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-indigo-500/20 text-indigo-300">Theater Mode</span>
-          <h2 id="video-title" class="text-sm font-semibold text-white truncate">Video</h2>
-        </div>
+      <!-- Sync Status Footer -->
+      <div class="pt-3 mt-3 border-t border-white/10 flex items-center justify-between px-2 text-[11px] text-slate-400">
         <div class="flex items-center gap-2">
-          <a id="video-tg-link" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs text-sky-300 transition">Open in TG ↗</a>
-          <button onclick="closeVideo()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white transition">Close ✕</button>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="sync-status" class="font-mono">Live</span>
+        </div>
+        <button onclick="loadItems(true)" title="Sync now" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-sky-400 transition">
+          <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER MAIN STAGE -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <!-- Sticky Top Search & Toolbar -->
+      <div class="sticky top-0 z-20 bg-[#05070e]/80 backdrop-blur-xl border-b border-white/5 px-4 sm:px-6 py-3">
+        <div class="flex items-center gap-2.5">
+          <!-- Mobile Brand Icon -->
+          <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative flex-1 max-w-xl">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="search"
+              type="search"
+              oninput="render()"
+              placeholder="What do you want to play? (Press /)"
+              class="w-full pl-10 pr-4 py-2 rounded-full bg-white/10 hover:bg-white/15 focus:bg-slate-900 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 transition"
+            />
+          </div>
+
+          <!-- Sort Selector -->
+          <select id="sort-select" onchange="render()" class="hidden sm:block py-2 px-3 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-slate-300 focus:outline-none focus:border-sky-400">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="title">Title A–Z</option>
+            <option value="duration">Longest</option>
+          </select>
+
+          <!-- Queue Drawer Toggle -->
+          <button onclick="toggleQueueDrawer()" title="Toggle Up Next Queue" class="px-3 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 shrink-0 transition">
+            <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h10m-10 4h6" />
+            </svg>
+            <span class="hidden sm:inline">Queue</span>
+            <span id="queue-badge" class="px-1.5 py-0.2 rounded-full bg-sky-500/20 text-sky-300 font-mono text-[10px]">0</span>
+          </button>
+        </div>
+
+        <!-- Mobile Horizontal Filter Strip -->
+        <div class="flex md:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5">
+          <button data-nav="all" onclick="selectNav('all', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-sky-400 text-slate-950 shrink-0">All</button>
+          <button data-nav="audio" onclick="selectNav('audio', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0">Songs</button>
+          <button data-nav="favorites" onclick="selectNav('favorites', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0">♥ Liked</button>
+          <button data-nav="video" onclick="selectNav('video', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0">Videos</button>
+          <button data-nav="message" onclick="selectNav('message', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0">Notes</button>
+          <div id="mobile-cat-pills" class="flex items-center gap-1.5"></div>
         </div>
       </div>
-      <video id="video-player" controls playsinline class="w-full max-h-[460px] rounded-2xl bg-black"></video>
-    </section>
 
-    <!-- Search + Sort + View Controls -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 mb-4">
-      <div class="relative md:col-span-7">
-        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-        </svg>
-        <input
-          id="search"
-          type="search"
-          oninput="render()"
-          placeholder="Search songs, artists, videos, categories, #tags... (Press /)"
-          class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-900/75 backdrop-blur-md border border-white/10 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400/60 focus:ring-2 focus:ring-sky-400/20 transition"
-        />
-      </div>
+      <!-- Content Area -->
+      <div class="px-4 sm:px-6 pt-5 pb-12 space-y-6">
 
-      <div class="flex items-center gap-2 md:col-span-5">
-        <select id="sort-select" onchange="render()" class="flex-1 py-2.5 px-3 rounded-2xl bg-slate-900/75 border border-white/10 text-xs font-medium text-slate-200 focus:outline-none focus:border-sky-400/60">
-          <option value="newest">Sort: Newest First</option>
-          <option value="oldest">Sort: Oldest First</option>
-          <option value="title">Sort: Title (A–Z)</option>
-          <option value="duration">Sort: Longest First</option>
-        </select>
+        <!-- Video Theater Player (Hidden until a video is watched) -->
+        <section id="video-stage" class="hidden rounded-3xl bg-black/90 border border-indigo-500/40 p-4 shadow-2xl">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-indigo-500/20 text-indigo-300">Theater</span>
+              <h2 id="video-title" class="text-sm font-bold text-white truncate">Video</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <a id="video-tg-link" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-sky-300">Telegram ↗</a>
+              <button onclick="closeVideo()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white">Close ✕</button>
+            </div>
+          </div>
+          <video id="video-player" controls playsinline class="w-full max-h-[440px] rounded-2xl bg-black"></video>
+        </section>
 
-        <!-- List vs Grid Toggle -->
-        <div class="inline-flex p-1 rounded-2xl bg-slate-900/75 border border-white/10 shrink-0">
-          <button id="view-list-btn" onclick="setViewMode('list')" title="List view" class="p-1.5 rounded-xl bg-sky-500 text-slate-950 transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-          <button id="view-grid-btn" onclick="setViewMode('grid')" title="Grid view" class="p-1.5 rounded-xl text-slate-400 hover:text-white transition">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-            </svg>
-          </button>
+        <!-- Spotify/Apple Music Style Playlist Hero Header -->
+        <section id="playlist-hero" class="rounded-3xl bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+          <div class="flex items-center sm:items-end gap-4 sm:gap-5 min-w-0">
+            <div id="playlist-cover" class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-700 flex items-center justify-center shrink-0 shadow-2xl shadow-sky-950/60 border border-white/20 text-3xl sm:text-4xl font-extrabold text-white">
+              ♪
+            </div>
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Cloud Playlist</span>
+              <h1 id="playlist-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white truncate mt-1">All Media</h1>
+              <p id="playlist-meta" class="text-xs sm:text-sm text-slate-400 mt-1.5">Loading your Telegram library...</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button onclick="playAllVisible(false)" class="px-5 py-2.5 rounded-full bg-sky-400 hover:bg-sky-300 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-sky-400/25 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span>Play All</span>
+            </button>
+            <button onclick="playAllVisible(true)" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 border border-white/10 transition">
+              <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h5l2 3m4 6l2 3h3M4 20h5l9-14h2M15 4h5v5m0 6v5h-5" />
+              </svg>
+              <span>Shuffle</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Tracklist Table Header (Desktop) -->
+        <div id="table-header" class="hidden sm:grid grid-cols-12 gap-3 px-4 pb-2 border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div class="col-span-1">#</div>
+          <div class="col-span-6">Title</div>
+          <div class="col-span-3">Playlist / Tag</div>
+          <div class="col-span-2 text-right">Duration</div>
         </div>
-      </div>
-    </div>
 
-    <!-- Filter Tabs -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-      <div id="type-tabs" class="inline-flex flex-wrap p-1 rounded-2xl bg-slate-900/80 border border-white/10">
-        <button data-type="all" onclick="setTypeFilter('all')" class="type-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 transition">All</button>
-        <button data-type="audio" onclick="setTypeFilter('audio')" class="type-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition">Music</button>
-        <button data-type="video" onclick="setTypeFilter('video')" class="type-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition">Videos</button>
-        <button data-type="favorites" onclick="setTypeFilter('favorites')" class="type-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition">♥ Favorites</button>
-        <button data-type="message" onclick="setTypeFilter('message')" class="type-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition">Notes</button>
-      </div>
-      <div id="stats-label" class="text-xs font-mono text-slate-400"></div>
-    </div>
-
-    <!-- Scrollable Category Pills -->
-    <div id="category-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5"></div>
-
-    <!-- Feed Container -->
-    <main id="feed" class="space-y-2.5">
-      <div class="rounded-3xl bg-slate-900/40 border border-white/10 p-12 text-center text-sm text-slate-400">
-        Loading your media library...
+        <!-- Tracklist Rows -->
+        <div id="feed" class="space-y-1">
+          <div class="py-12 text-center text-sm text-slate-400">Syncing tracks from Telegram...</div>
+        </div>
       </div>
     </main>
-  </div>
 
-  <!-- Floating Glass Studio Player Dock -->
-  <footer class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/85 backdrop-blur-2xl border-t border-white/10 shadow-2xl shadow-black">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3">
-      <!-- Seek Bar Row -->
-      <div class="flex items-center gap-3 mb-2">
-        <span id="time-current" class="text-[11px] font-mono text-slate-400 w-10 text-right">0:00</span>
-        <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" class="studio-range flex-1" />
-        <span id="time-total" class="text-[11px] font-mono text-slate-400 w-10">0:00</span>
+    <!-- RIGHT QUEUE & LIVE VISUALIZER DRAWER -->
+    <aside id="queue-drawer" class="hidden lg:flex w-80 shrink-0 flex-col bg-black/45 backdrop-blur-xl border-l border-white/10 p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Now Playing & Queue</h2>
+        <button onclick="toggleQueueDrawer()" class="lg:hidden p-1 rounded-lg bg-white/10 text-xs text-slate-300">✕</button>
       </div>
 
-      <!-- Main Controls Row -->
+      <!-- Live Web Audio Spectrum Visualizer -->
+      <div class="rounded-2xl bg-slate-950/90 border border-white/10 p-3 mb-4">
+        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1.5">
+          <span>LIVE SPECTRUM</span>
+          <span id="viz-format" class="text-sky-400">IDLE</span>
+        </div>
+        <canvas id="visualizer-canvas" width="260" height="56" class="w-full h-14 rounded-lg"></canvas>
+      </div>
+
+      <!-- Up Next Scroll List -->
+      <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-2">
+        <span>Up Next</span>
+        <button onclick="clearUpcomingQueue()" class="text-[10px] text-slate-500 hover:text-sky-400 transition">Clear</button>
+      </div>
+      <div id="queue-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+        <p class="text-xs text-slate-500 py-6 text-center">Play any song to build your queue.</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM PLAYER DOCK -->
+  <footer class="h-24 shrink-0 bg-slate-950/95 backdrop-blur-2xl border-t border-white/10 px-3 sm:px-6 flex flex-col justify-center z-30">
+    <div class="max-w-screen-2xl w-full mx-auto">
+      <!-- Progress Scrub Row -->
+      <div class="flex items-center gap-2.5 mb-1.5">
+        <span id="time-current" class="text-[10px] font-mono text-slate-400 w-9 text-right">0:00</span>
+        <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" class="player-slider flex-1" />
+        <span id="time-total" class="text-[10px] font-mono text-slate-400 w-9">0:00</span>
+      </div>
+
+      <!-- Controls Row -->
       <div class="flex items-center justify-between gap-3">
-        <!-- Active Track Mini-Card -->
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <div id="dock-art" class="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 flex items-center justify-center shrink-0 text-sky-400 font-bold text-xs shadow-inner">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
-            </svg>
+        <!-- Left: Active Track (Tap on mobile to open Full-Screen Player) -->
+        <div onclick="openFullPlayer()" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group">
+          <div id="dock-art" class="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 flex items-center justify-center shrink-0 text-sky-400 font-extrabold text-xs shadow-md">
+            ♪
           </div>
           <div class="min-w-0">
-            <div id="now-playing" class="text-sm font-bold text-white truncate">Select a track</div>
-            <div id="now-artist" class="text-xs text-slate-400 truncate">Ready to stream</div>
+            <div class="flex items-center gap-1.5">
+              <div id="now-playing" class="text-xs sm:text-sm font-bold text-white truncate group-hover:text-sky-300 transition">Select a track</div>
+            </div>
+            <div id="now-artist" class="text-[11px] text-slate-400 truncate">Ready to stream</div>
           </div>
         </div>
 
-        <!-- Transport Buttons -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <button id="btn-shuffle" onclick="toggleShuffle()" title="Shuffle" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition">
+        <!-- Center: Playback Transport -->
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <button id="btn-shuffle" onclick="toggleShuffle()" title="Shuffle" class="p-2 rounded-full text-slate-400 hover:text-white transition">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h5l2 3m4 6l2 3h3M4 20h5l9-14h2M15 4h5v5m0 6v5h-5" />
             </svg>
           </button>
 
-          <button onclick="playPrev()" title="Previous" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <button onclick="playPrev()" title="Previous" class="p-1.5 rounded-full text-slate-300 hover:text-white transition">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
           </button>
 
-          <button id="btn-play-pause" onclick="togglePlay()" title="Play / Pause (Space)" class="w-11 h-11 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 hover:brightness-110 text-slate-950 flex items-center justify-center shadow-lg shadow-sky-400/25 transition">
+          <button id="btn-play-pause" onclick="togglePlay()" title="Play / Pause (Space)" class="w-10 h-10 rounded-full bg-white hover:scale-105 active:scale-95 text-slate-950 flex items-center justify-center shadow-lg transition">
             <svg id="icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
           </button>
 
-          <button onclick="playNext()" title="Next" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <button onclick="playNext()" title="Next" class="p-1.5 rounded-full text-slate-300 hover:text-white transition">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
           </button>
 
-          <button id="btn-repeat" onclick="cycleRepeat()" title="Repeat mode" class="px-2 py-1 rounded-lg text-[11px] font-mono font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 transition">
+          <button id="btn-repeat" onclick="cycleRepeat()" title="Repeat" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 transition">
             All
           </button>
         </div>
 
-        <!-- Speed & Volume (Desktop) -->
-        <div class="hidden md:flex items-center gap-3 flex-1 justify-end">
-          <button id="btn-speed" onclick="cycleSpeed()" title="Playback speed" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-slate-300 transition">
+        <!-- Right: Like, Speed, Volume, Expand Fullscreen -->
+        <div class="flex items-center gap-2 flex-1 justify-end">
+          <button id="dock-fav-btn" onclick="toggleCurrentFavorite()" title="Like song" class="hidden sm:inline-flex p-2 rounded-full text-slate-400 hover:text-rose-400 transition">
+            ♡
+          </button>
+
+          <button id="btn-speed" onclick="cycleSpeed()" title="Playback speed" class="hidden md:inline-flex px-2 py-1 rounded-md bg-white/5 hover:bg-white/10 text-[10px] font-mono text-slate-300 transition">
             1.0x
           </button>
 
-          <div class="flex items-center gap-2">
+          <div class="hidden md:flex items-center gap-1.5">
             <button onclick="toggleMute()" title="Mute (M)" class="text-slate-400 hover:text-white transition">
-              <svg id="icon-vol" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07" />
               </svg>
             </button>
-            <input id="vol-bar" type="range" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" class="studio-range w-20" />
+            <input id="vol-bar" type="range" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" class="player-slider w-20" />
           </div>
+
+          <button onclick="openFullPlayer()" title="Full-Screen Now Playing" class="p-2 rounded-full bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+          </button>
         </div>
       </div>
     </div>
-    <audio id="audio-player" preload="metadata"></audio>
+    <audio id="audio-player" crossorigin="anonymous" preload="metadata"></audio>
   </footer>
+
+  <!-- FULL-SCREEN NOW PLAYING OVERLAY (Spotify / Apple Music Mobile & Desktop Mode) -->
+  <div id="full-player" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-3xl flex flex-col justify-between p-6 sm:p-10">
+    <!-- Top Bar -->
+    <div class="max-w-xl w-full mx-auto flex items-center justify-between">
+      <button onclick="closeFullPlayer()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+      <div class="text-center">
+        <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Playing From Cloud</div>
+        <div id="fp-category" class="text-xs font-bold text-sky-400">Music</div>
+      </div>
+      <a id="fp-tg-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-semibold text-slate-200 hover:text-white">
+        Telegram ↗
+      </a>
+    </div>
+
+    <!-- Center Album Art & Track Info -->
+    <div class="max-w-xl w-full mx-auto my-auto flex flex-col items-center text-center py-4">
+      <div id="fp-art" class="w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-gradient-to-br from-sky-500 to-indigo-700 shadow-2xl shadow-black/80 border border-white/20 flex items-center justify-center text-6xl font-extrabold text-white mb-7 transition-transform duration-500">
+        ♪
+      </div>
+
+      <div class="w-full flex items-center justify-between gap-4 text-left px-1">
+        <div class="min-w-0">
+          <h2 id="fp-title" class="text-xl sm:text-2xl font-extrabold text-white truncate">Select a track</h2>
+          <p id="fp-artist" class="text-sm text-slate-400 truncate mt-0.5">Unknown Artist</p>
+        </div>
+        <button id="fp-fav-btn" onclick="toggleCurrentFavorite()" class="p-3 rounded-full bg-white/5 hover:bg-white/10 text-xl text-slate-300 shrink-0 transition">
+          ♡
+        </button>
+      </div>
+
+      <!-- Full-screen Scrub Bar -->
+      <div class="w-full mt-6">
+        <input id="fp-seek-bar" type="range" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" class="player-slider w-full" />
+        <div class="flex justify-between text-xs font-mono text-slate-400 mt-1.5">
+          <span id="fp-time-cur">0:00</span>
+          <span id="fp-time-tot">0:00</span>
+        </div>
+      </div>
+
+      <!-- Full-screen Transport -->
+      <div class="flex items-center justify-center gap-6 sm:gap-8 mt-5">
+        <button onclick="toggleShuffle()" id="fp-shuffle" class="p-2 text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h5l2 3m4 6l2 3h3M4 20h5l9-14h2M15 4h5v5m0 6v5h-5" /></svg>
+        </button>
+        <button onclick="playPrev()" class="p-2 text-white hover:scale-110 transition">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button onclick="togglePlay()" class="w-16 h-16 rounded-full bg-white text-slate-950 flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition">
+          <svg id="fp-icon-play" class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="fp-icon-pause" class="w-8 h-8 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button onclick="playNext()" class="p-2 text-white hover:scale-110 transition">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+        <button onclick="cycleRepeat()" id="fp-repeat" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-mono font-bold text-sky-300">
+          All
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Extra Tools: Speed & Sleep Timer -->
+    <div class="max-w-xl w-full mx-auto flex items-center justify-between gap-3 pt-4 border-t border-white/10 text-xs">
+      <button onclick="cycleSpeed()" id="fp-speed" class="px-3 py-1.5 rounded-full bg-white/10 text-slate-200 font-mono">
+        Speed: 1.0x
+      </button>
+      <button onclick="cycleSleepTimer()" id="btn-sleep" class="px-3 py-1.5 rounded-full bg-white/10 text-slate-200 font-mono">
+        Sleep Timer: Off
+      </button>
+    </div>
+  </div>
 
   <script>
     const WORKER_URL = "https://tg-music-worker.tg-music-5476.workers.dev";
@@ -311,28 +453,36 @@
 
     let allItems = [];
     let lastHash = "";
-    let typeFilter = "all";
-    let categoryFilter = "All";
-    let viewMode = localStorage.getItem("tg_view_mode") || "list";
+    let navType = "all"; // "all" | "audio" | "video" | "favorites" | "message"
+    let selectedCategory = "All";
     let favorites = new Set(JSON.parse(localStorage.getItem("tg_favorites") || "[]"));
 
+    let queue = []; // Array of message_id in playback order
     let activeItem = null;
     let repeatMode = "all"; // "all" | "one" | "off"
     let shuffle = false;
     const speeds = [1.0, 1.25, 1.5, 0.75];
     let speedIdx = 0;
 
+    let sleepMinutes = 0;
+    let sleepTimeout = null;
+
+    // Web Audio API Visualizer state
+    let audioCtx = null;
+    let analyser = null;
+    let dataArray = null;
+    let vizStarted = false;
+
     const audioPlayer = document.getElementById("audio-player");
     const videoPlayer = document.getElementById("video-player");
 
-    const GRADIENTS = [
-      "from-sky-500 via-blue-600 to-indigo-700",
-      "from-fuchsia-500 via-purple-600 to-indigo-700",
-      "from-emerald-400 via-teal-600 to-cyan-800",
-      "from-amber-400 via-orange-500 to-rose-600",
-      "from-rose-500 via-pink-600 to-purple-700",
-      "from-cyan-400 via-sky-600 to-blue-800",
-      "from-violet-500 via-indigo-600 to-slate-800",
+    const PALETTES = [
+      { grad: "from-sky-400 via-blue-600 to-indigo-800", c1: "#38bdf8", c2: "#4f46e5" },
+      { grad: "from-fuchsia-500 via-purple-600 to-indigo-900", c1: "#d946ef", c2: "#4338ca" },
+      { grad: "from-emerald-400 via-teal-600 to-cyan-900", c1: "#34d399", c2: "#0e7490" },
+      { grad: "from-amber-400 via-orange-500 to-rose-700", c1: "#fbbf24", c2: "#be123c" },
+      { grad: "from-rose-500 via-pink-600 to-purple-900", c1: "#f43f5e", c2: "#581c87" },
+      { grad: "from-cyan-400 via-sky-600 to-slate-900", c1: "#22d3ee", c2: "#0369a1" },
     ];
 
     function esc(str) {
@@ -343,21 +493,33 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getCoverStyle(seedStr) {
-      const str = seedStr || "Track";
+    function getCoverMeta(seed) {
+      const str = seed || "Pulse";
       let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = str.charCodeAt(i) + ((hash << 5) - hash);
-      }
-      const grad = GRADIENTS[Math.abs(hash) % GRADIENTS.length];
-      const initials = str
-        .replace(/[^a-zA-Z0-9 ]/g, "")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(w => w[0]?.toUpperCase() || "")
-        .join("") || "♪";
-      return { grad, initials };
+      for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      const palette = PALETTES[Math.abs(hash) % PALETTES.length];
+      const initials = str.replace(/[^a-zA-Z0-9 ]/g, "").trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || "").join("") || "♪";
+      return { ...palette, initials };
+    }
+
+    // Generate 256x256 PNG cover data-URL for Lock Screen MediaSession artwork
+    function makeArtworkDataUrl(seed) {
+      const { c1, c2, initials } = getCoverMeta(seed);
+      const canvas = document.createElement("canvas");
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, 256, 256);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = "bold 88px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(initials, 128, 132);
+      return canvas.toDataURL("image/png");
     }
 
     function fmtDuration(sec) {
@@ -365,8 +527,9 @@
       const h = Math.floor(sec / 3600);
       const m = Math.floor((sec % 3600) / 60);
       const s = Math.floor(sec % 60);
-      if (h > 0) return `${h}:${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
-      return `${m}:${s < 10 ? "0" : ""}${s}`;
+      return h > 0
+        ? `${h}:${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`
+        : `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
     function fmtBadge(mime) {
@@ -378,7 +541,7 @@
       return sub.toUpperCase().slice(0, 5);
     }
 
-    function showToast(msg, messageId) {
+    function showToast(msg, messageId = null) {
       document.getElementById("toast-msg").innerText = msg;
       const link = document.getElementById("toast-tg-link");
       if (messageId) {
@@ -388,14 +551,69 @@
         link.classList.add("hidden");
       }
       document.getElementById("toast").classList.remove("hidden");
+      if (!messageId) setTimeout(hideToast, 2600);
     }
 
     function hideToast() {
       document.getElementById("toast").classList.add("hidden");
     }
 
+    // Initialize Real Web Audio API Visualizer on first playback
+    function initVisualizer() {
+      if (vizStarted) {
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return;
+      }
+      vizStarted = true;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        const source = audioCtx.createMediaElementSource(audioPlayer);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      } catch {
+        analyser = null;
+      }
+      drawVisualizerLoop();
+    }
+
+    function drawVisualizerLoop() {
+      requestAnimationFrame(drawVisualizerLoop);
+      const canvas = document.getElementById("visualizer-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bars = 28;
+      const barWidth = (w / bars) - 2;
+      if (analyser && !audioPlayer.paused) {
+        analyser.getByteFrequencyData(dataArray);
+      }
+
+      for (let i = 0; i < bars; i++) {
+        let val = 4;
+        if (!audioPlayer.paused) {
+          if (analyser && dataArray) {
+            val = Math.max(4, (dataArray[i] / 255) * h);
+          } else {
+            val = Math.max(4, (Math.sin(Date.now() / 160 + i * 0.6) * 0.5 + 0.5) * (h * 0.75));
+          }
+        }
+        const grad = ctx.createLinearGradient(0, h, 0, 0);
+        grad.addColorStop(0, "#0284c7");
+        grad.addColorStop(1, "#38bdf8");
+        ctx.fillStyle = grad;
+        ctx.fillRect(i * (barWidth + 2), h - val, barWidth, val);
+      }
+    }
+
     async function loadItems(manual = false) {
-      if (document.hidden && !manual) return; // Save Supabase egress when tab is in background
+      if (document.hidden && !manual) return;
       const statusEl = document.getElementById("sync-status");
       const icon = document.getElementById("refresh-icon");
       if (manual) {
@@ -411,10 +629,10 @@
         if (freshHash !== lastHash) {
           allItems = freshItems;
           lastHash = freshHash;
-          updateSummary();
-          updateTypeCounts();
-          renderCategories();
+          updateNavCounts();
+          renderPlaylists();
           render();
+          renderQueue();
         }
         statusEl.innerText = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       } catch {
@@ -424,157 +642,229 @@
       }
     }
 
-    function updateSummary() {
-      const audioCount = allItems.filter(i => i.type === "audio").length;
-      const videoCount = allItems.filter(i => i.type === "video").length;
-      const totalSec = allItems.reduce((acc, i) => acc + (Number(i.duration) || 0), 0);
-      const hrs = (totalSec / 3600).toFixed(1);
-      document.getElementById("library-summary").innerText =
-        `${audioCount} tracks • ${videoCount} videos • ${hrs} hrs indexed`;
+    function updateNavCounts() {
+      document.getElementById("nav-count-all").innerText = allItems.length;
+      document.getElementById("nav-count-audio").innerText = allItems.filter(i => i.type === "audio").length;
+      document.getElementById("nav-count-favorites").innerText = allItems.filter(i => favorites.has(i.message_id)).length;
+      document.getElementById("nav-count-video").innerText = allItems.filter(i => i.type === "video").length;
+      document.getElementById("nav-count-message").innerText = allItems.filter(i => i.type === "message").length;
     }
 
-    function updateTypeCounts() {
-      const counts = {
-        all: allItems.length,
-        audio: allItems.filter(i => i.type === "audio").length,
-        video: allItems.filter(i => i.type === "video").length,
-        favorites: allItems.filter(i => favorites.has(i.message_id)).length,
-        message: allItems.filter(i => i.type === "message").length,
-      };
-      const labels = { all: "All", audio: "Music", video: "Videos", favorites: "♥ Favorites", message: "Notes" };
-      document.querySelectorAll(".type-btn").forEach(btn => {
-        const t = btn.dataset.type;
-        btn.innerText = `${labels[t]} (${counts[t]})`;
-      });
-    }
+    function selectNav(type, category = "All") {
+      navType = type;
+      selectedCategory = category;
 
-    function setTypeFilter(type) {
-      typeFilter = type;
-      document.querySelectorAll(".type-btn").forEach(btn => {
-        const active = btn.dataset.type === type;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.nav === type && category === "All";
         btn.className = active
-          ? "type-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 transition"
-          : "type-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition";
+          ? "nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-white transition"
+          : "nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition";
       });
-      updateTypeCounts();
+
+      document.querySelectorAll(".mob-nav").forEach(btn => {
+        const active = btn.dataset.nav === type && category === "All";
+        btn.className = active
+          ? "mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-sky-400 text-slate-950 shrink-0"
+          : "mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0";
+      });
+
+      renderPlaylists();
       render();
     }
 
-    function setViewMode(mode) {
-      viewMode = mode;
-      localStorage.setItem("tg_view_mode", mode);
-      document.getElementById("view-list-btn").className = mode === "list"
-        ? "p-1.5 rounded-xl bg-sky-500 text-slate-950 transition"
-        : "p-1.5 rounded-xl text-slate-400 hover:text-white transition";
-      document.getElementById("view-grid-btn").className = mode === "grid"
-        ? "p-1.5 rounded-xl bg-sky-500 text-slate-950 transition"
-        : "p-1.5 rounded-xl text-slate-400 hover:text-white transition";
-      render();
-    }
-
-    function renderCategories() {
-      const bar = document.getElementById("category-bar");
+    function renderPlaylists() {
       const catCounts = {};
       allItems.forEach(i => {
         const c = i.category || "General";
         catCounts[c] = (catCounts[c] || 0) + 1;
       });
-      const cats = ["All", ...Object.keys(catCounts)];
+      const categories = Object.keys(catCounts);
 
-      bar.innerHTML = cats.map(c => {
-        const active = c === categoryFilter;
-        const countLabel = c === "All" ? allItems.length : catCounts[c];
-        return `<button data-cat="${esc(c)}" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition flex items-center gap-1.5 ${
-          active
-            ? "bg-sky-500/20 border-sky-400 text-sky-300 shadow-sm shadow-sky-500/20"
-            : "bg-slate-900/60 border-white/10 text-slate-400 hover:text-slate-200 hover:border-white/20"
-        }">
-          <span>${esc(c)}</span>
-          <span class="text-[10px] opacity-70">${countLabel}</span>
-        </button>`;
+      const sidebar = document.getElementById("sidebar-playlists");
+      sidebar.innerHTML = categories.map(cat => {
+        const active = selectedCategory === cat;
+        const { grad, initials } = getCoverMeta(cat);
+        return `
+          <button data-cat="${esc(cat)}" class="pl-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-left transition ${
+            active ? "bg-sky-500/20 text-sky-300" : "text-slate-400 hover:text-white hover:bg-white/5"
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-gradient-to-br ${grad} text-[10px] font-extrabold text-white flex items-center justify-center shrink-0">${initials}</span>
+              <span class="text-xs font-semibold truncate">${esc(cat)}</span>
+            </div>
+            <span class="text-[10px] font-mono opacity-70">${catCounts[cat]}</span>
+          </button>`;
       }).join("");
 
-      bar.querySelectorAll(".cat-pill").forEach(btn => {
-        btn.onclick = () => {
-          categoryFilter = btn.dataset.cat;
-          renderCategories();
-          render();
-        };
+      sidebar.querySelectorAll(".pl-item").forEach(btn => {
+        btn.onclick = () => selectNav("all", btn.dataset.cat);
+      });
+
+      const mobPills = document.getElementById("mobile-cat-pills");
+      mobPills.innerHTML = categories.map(cat => {
+        const active = selectedCategory === cat;
+        return `<button data-cat="${esc(cat)}" class="mob-cat px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${
+          active ? "bg-sky-400 text-slate-950" : "bg-white/5 text-slate-400 border border-white/10"
+        }">${esc(cat)}</button>`;
+      }).join("");
+
+      mobPills.querySelectorAll(".mob-cat").forEach(btn => {
+        btn.onclick = () => selectNav("all", btn.dataset.cat);
       });
     }
 
-    function toggleFavorite(msgId, event) {
-      if (event) event.stopPropagation();
-      if (favorites.has(msgId)) favorites.delete(msgId);
-      else favorites.add(msgId);
-      localStorage.setItem("tg_favorites", JSON.stringify([...favorites]));
-      updateTypeCounts();
-      updateHeroFavoriteBtn();
-      render();
+    function getFilteredItems() {
+      const q = document.getElementById("search").value.toLowerCase().trim();
+      const sort = document.getElementById("sort-select").value;
+
+      let items = allItems
+        .filter(i => {
+          if (selectedCategory !== "All") return (i.category || "General") === selectedCategory;
+          if (navType === "favorites") return favorites.has(i.message_id);
+          return navType === "all" || i.type === navType;
+        })
+        .filter(i => !q || `${i.title || ""} ${i.artist || ""} ${i.caption || ""} ${i.category || ""}`.toLowerCase().includes(q));
+
+      if (sort === "oldest") items = [...items].reverse();
+      else if (sort === "title") items.sort((a, b) => (a.title || a.caption || "").localeCompare(b.title || b.caption || ""));
+      else if (sort === "duration") items.sort((a, b) => (b.duration || 0) - (a.duration || 0));
+
+      return items;
     }
 
-    function toggleCurrentFavorite() {
-      if (activeItem) toggleFavorite(activeItem.message_id);
+    function playAllVisible(shuffleOrder = false) {
+      const visibleAudio = getFilteredItems().filter(i => i.type === "audio");
+      if (!visibleAudio.length) {
+        showToast("No audio tracks in this view.");
+        return;
+      }
+      let ids = visibleAudio.map(i => i.message_id);
+      if (shuffleOrder) {
+        shuffle = true;
+        document.getElementById("btn-shuffle").classList.add("text-sky-400");
+        ids = ids.sort(() => Math.random() - 0.5);
+      }
+      queue = ids;
+      playByMessageId(queue[0], false);
     }
 
-    function updateHeroFavoriteBtn() {
-      if (!activeItem) return;
-      const isFav = favorites.has(activeItem.message_id);
-      const btn = document.getElementById("hero-fav-btn");
-      btn.innerText = isFav ? "♥ Favorited" : "♡ Favorite";
-      btn.className = isFav
-        ? "px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs font-semibold text-rose-300 transition"
-        : "px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition";
-    }
-
-    function playMedia(index) {
-      const item = allItems[index];
+    function playByMessageId(msgId, rebuildQueue = true) {
+      const item = allItems.find(i => i.message_id === msgId);
       if (!item || !item.file_id) return;
+
       activeItem = item;
       hideToast();
-
       const streamUrl = `${WORKER_URL}/stream/${encodeURIComponent(item.file_id)}`;
       const tgUrl = `https://t.me/${TG_CHANNEL}/${item.message_id}`;
 
       if (item.type === "video") {
         audioPlayer.pause();
-        document.getElementById("hero-stage").classList.add("hidden");
         document.getElementById("video-stage").classList.remove("hidden");
         document.getElementById("video-title").innerText = item.title || "Video";
         document.getElementById("video-tg-link").href = tgUrl;
         videoPlayer.src = streamUrl;
         videoPlayer.play().catch(() => {});
-      } else {
-        closeVideo();
-        audioPlayer.src = streamUrl;
-        audioPlayer.playbackRate = speeds[speedIdx];
-        audioPlayer.play().catch(() => {});
+        render();
+        return;
+      }
 
-        const { grad, initials } = getCoverStyle(`${item.title} ${item.artist}`);
-        document.getElementById("hero-stage").classList.remove("hidden");
-        document.getElementById("hero-art").className = `w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shrink-0 shadow-xl flex items-center justify-center text-white font-extrabold text-xl border border-white/15 bg-gradient-to-br ${grad}`;
-        document.getElementById("hero-art").innerText = initials;
-        document.getElementById("hero-title").innerText = item.title || "Untitled";
-        document.getElementById("hero-artist").innerText = item.artist || "Unknown Artist";
-        document.getElementById("hero-cat").innerText = item.category || "Music";
-        document.getElementById("hero-format").innerText = fmtBadge(item.mime_type) || "AUDIO";
-        document.getElementById("hero-tg-btn").href = tgUrl;
-        updateHeroFavoriteBtn();
+      // Audio track
+      closeVideo();
+      initVisualizer();
 
-        document.getElementById("dock-art").className = `w-11 h-11 rounded-xl bg-gradient-to-br ${grad} border border-white/15 flex items-center justify-center shrink-0 text-white font-extrabold text-xs shadow-md`;
-        document.getElementById("dock-art").innerText = initials;
-        document.getElementById("now-playing").innerText = item.title || "Untitled";
-        document.getElementById("now-artist").innerText = `${item.artist || "Unknown Artist"} • ${item.category || "Music"}`;
-
-        if ("mediaSession" in navigator) {
-          navigator.mediaSession.metadata = new MediaMetadata({
-            title: item.title || "Untitled",
-            artist: item.artist || "Unknown Artist",
-            album: item.category || "Media Studio",
-          });
+      if (rebuildQueue) {
+        const visibleAudio = getFilteredItems().filter(i => i.type === "audio").map(i => i.message_id);
+        if (visibleAudio.includes(msgId)) {
+          queue = visibleAudio;
+        } else if (!queue.includes(msgId)) {
+          queue = [msgId, ...queue];
         }
       }
+
+      audioPlayer.src = streamUrl;
+      audioPlayer.playbackRate = speeds[speedIdx];
+      audioPlayer.play().catch(() => {});
+
+      const { grad, initials, c1, c2 } = getCoverMeta(`${item.title} ${item.artist}`);
+      document.getElementById("ambient-bg").style.background =
+        `radial-gradient(circle at 25% 10%, ${c1}33, transparent 50%), radial-gradient(circle at 80% 25%, ${c2}2b, transparent 50%)`;
+
+      document.getElementById("dock-art").className = `w-11 h-11 rounded-xl bg-gradient-to-br ${grad} border border-white/15 flex items-center justify-center shrink-0 text-white font-extrabold text-xs shadow-md`;
+      document.getElementById("dock-art").innerText = initials;
+      document.getElementById("now-playing").innerText = item.title || "Untitled";
+      document.getElementById("now-artist").innerText = `${item.artist || "Unknown Artist"} • ${item.category || "Music"}`;
+      document.getElementById("viz-format").innerText = fmtBadge(item.mime_type) || "STREAM";
+
+      // Full-screen player sync
+      document.getElementById("fp-art").className = `w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-gradient-to-br ${grad} shadow-2xl shadow-black/80 border border-white/20 flex items-center justify-center text-6xl font-extrabold text-white mb-7`;
+      document.getElementById("fp-art").innerText = initials;
+      document.getElementById("fp-title").innerText = item.title || "Untitled";
+      document.getElementById("fp-artist").innerText = item.artist || "Unknown Artist";
+      document.getElementById("fp-category").innerText = item.category || "Music";
+      document.getElementById("fp-tg-link").href = tgUrl;
+      updateLikeButtons();
+
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: item.title || "Untitled",
+          artist: item.artist || "Unknown Artist",
+          album: item.category || "Pulse Player",
+          artwork: [{ src: makeArtworkDataUrl(`${item.title} ${item.artist}`), sizes: "256x256", type: "image/png" }],
+        });
+      }
+
       render();
+      renderQueue();
+    }
+
+    function addToQueue(msgId, event) {
+      if (event) event.stopPropagation();
+      queue = queue.filter(id => id !== msgId);
+      queue.push(msgId);
+      renderQueue();
+      showToast("Added to Up Next queue");
+    }
+
+    function removeFromQueue(msgId, event) {
+      if (event) event.stopPropagation();
+      queue = queue.filter(id => id !== msgId);
+      renderQueue();
+    }
+
+    function clearUpcomingQueue() {
+      queue = activeItem ? [activeItem.message_id] : [];
+      renderQueue();
+    }
+
+    function renderQueue() {
+      document.getElementById("queue-badge").innerText = queue.length;
+      const container = document.getElementById("queue-list");
+      if (!queue.length) {
+        container.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">Queue is empty. Click Play or + on any track.</p>`;
+        return;
+      }
+
+      container.innerHTML = queue.map((id, idx) => {
+        const track = allItems.find(i => i.message_id === id);
+        if (!track) return "";
+        const isCurrent = activeItem?.message_id === id;
+        const { grad, initials } = getCoverMeta(`${track.title} ${track.artist}`);
+        return `
+          <div onclick="playByMessageId(${id}, false)" class="group cursor-pointer flex items-center justify-between gap-2 p-2 rounded-xl transition ${
+            isCurrent ? "bg-sky-500/20 border border-sky-400/30" : "hover:bg-white/5"
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-gradient-to-br ${grad} text-[10px] font-bold text-white flex items-center justify-center shrink-0">
+                ${isCurrent && !audioPlayer.paused ? "▶" : initials}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold ${isCurrent ? "text-sky-300" : "text-slate-200"} truncate">${esc(track.title || "Untitled")}</div>
+                <div class="text-[10px] text-slate-500 truncate">${esc(track.artist || "")}</div>
+              </div>
+            </div>
+            <button onclick="removeFromQueue(${id}, event)" title="Remove" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 text-xs transition">✕</button>
+          </div>`;
+      }).join("");
     }
 
     function closeVideo() {
@@ -585,26 +875,25 @@
 
     function togglePlay() {
       if (!audioPlayer.src) {
-        const firstIdx = allItems.findIndex(i => i.type === "audio");
-        if (firstIdx !== -1) playMedia(firstIdx);
+        playAllVisible(false);
         return;
       }
       audioPlayer.paused ? audioPlayer.play() : audioPlayer.pause();
     }
 
     function playNext() {
-      const tracks = allItems.filter(i => i.type === "audio");
-      if (!tracks.length) return;
-      if (shuffle && tracks.length > 1) {
-        const rand = tracks[Math.floor(Math.random() * tracks.length)];
-        playMedia(allItems.findIndex(i => i.file_id === rand.file_id));
+      if (!queue.length) return;
+      if (shuffle && queue.length > 1) {
+        const others = queue.filter(id => id !== activeItem?.message_id);
+        const nextId = others[Math.floor(Math.random() * others.length)];
+        playByMessageId(nextId, false);
         return;
       }
-      const pos = tracks.findIndex(i => i.file_id === activeItem?.file_id);
-      if (pos !== -1 && pos + 1 < tracks.length) {
-        playMedia(allItems.findIndex(i => i.file_id === tracks[pos + 1].file_id));
-      } else if (repeatMode === "all" && tracks.length > 0) {
-        playMedia(allItems.findIndex(i => i.file_id === tracks[0].file_id));
+      const pos = queue.indexOf(activeItem?.message_id);
+      if (pos !== -1 && pos + 1 < queue.length) {
+        playByMessageId(queue[pos + 1], false);
+      } else if (repeatMode === "all" && queue.length > 0) {
+        playByMessageId(queue[0], false);
       }
     }
 
@@ -613,41 +902,77 @@
         audioPlayer.currentTime = 0;
         return;
       }
-      const tracks = allItems.filter(i => i.type === "audio");
-      const pos = tracks.findIndex(i => i.file_id === activeItem?.file_id);
-      if (pos > 0) {
-        playMedia(allItems.findIndex(i => i.file_id === tracks[pos - 1].file_id));
-      }
+      const pos = queue.indexOf(activeItem?.message_id);
+      if (pos > 0) playByMessageId(queue[pos - 1], false);
     }
 
     function cycleRepeat() {
       const modes = ["all", "one", "off"];
       repeatMode = modes[(modes.indexOf(repeatMode) + 1) % modes.length];
-      const btn = document.getElementById("btn-repeat");
-      btn.innerText = repeatMode === "one" ? "1x" : repeatMode === "all" ? "All" : "Off";
-      btn.className = repeatMode !== "off"
-        ? "px-2 py-1 rounded-lg text-[11px] font-mono font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30 transition"
-        : "px-2 py-1 rounded-lg text-[11px] font-mono font-semibold bg-white/5 text-slate-400 border border-white/10 transition";
+      const label = repeatMode === "one" ? "1x" : repeatMode === "all" ? "All" : "Off";
+      document.getElementById("btn-repeat").innerText = label;
+      document.getElementById("fp-repeat").innerText = label;
     }
 
     function toggleShuffle() {
       shuffle = !shuffle;
-      const btn = document.getElementById("btn-shuffle");
-      btn.classList.toggle("text-sky-400", shuffle);
-      btn.classList.toggle("text-slate-400", !shuffle);
+      document.getElementById("btn-shuffle").classList.toggle("text-sky-400", shuffle);
+      document.getElementById("fp-shuffle").classList.toggle("text-sky-400", shuffle);
     }
 
     function cycleSpeed() {
       speedIdx = (speedIdx + 1) % speeds.length;
       const rate = speeds[speedIdx];
       audioPlayer.playbackRate = rate;
-      document.getElementById("btn-speed").innerText = `${rate.toFixed(rate % 1 === 0 ? 1 : 2)}x`;
+      const txt = `${rate.toFixed(rate % 1 === 0 ? 1 : 2)}x`;
+      document.getElementById("btn-speed").innerText = txt;
+      document.getElementById("fp-speed").innerText = `Speed: ${txt}`;
+    }
+
+    function cycleSleepTimer() {
+      const options = [0, 15, 30, 60];
+      sleepMinutes = options[(options.indexOf(sleepMinutes) + 1) % options.length];
+      clearTimeout(sleepTimeout);
+      const btn = document.getElementById("btn-sleep");
+      if (sleepMinutes === 0) {
+        btn.innerText = "Sleep Timer: Off";
+      } else {
+        btn.innerText = `Sleep Timer: ${sleepMinutes}m`;
+        sleepTimeout = setTimeout(() => {
+          audioPlayer.pause();
+          sleepMinutes = 0;
+          btn.innerText = "Sleep Timer: Off";
+          showToast("Sleep timer paused playback.");
+        }, sleepMinutes * 60 * 1000);
+      }
+    }
+
+    function toggleFavorite(msgId, event) {
+      if (event) event.stopPropagation();
+      if (favorites.has(msgId)) favorites.delete(msgId);
+      else favorites.add(msgId);
+      localStorage.setItem("tg_favorites", JSON.stringify([...favorites]));
+      updateNavCounts();
+      updateLikeButtons();
+      render();
+    }
+
+    function toggleCurrentFavorite() {
+      if (activeItem) toggleFavorite(activeItem.message_id);
+    }
+
+    function updateLikeButtons() {
+      const isFav = activeItem && favorites.has(activeItem.message_id);
+      const dockBtn = document.getElementById("dock-fav-btn");
+      const fpBtn = document.getElementById("fp-fav-btn");
+      dockBtn.innerText = isFav ? "♥" : "♡";
+      dockBtn.classList.toggle("text-rose-400", Boolean(isFav));
+      fpBtn.innerText = isFav ? "♥" : "♡";
+      fpBtn.classList.toggle("text-rose-400", Boolean(isFav));
     }
 
     function seekAudio(pct) {
-      if (audioPlayer.duration) {
-        audioPlayer.currentTime = (pct / 100) * audioPlayer.duration;
-      }
+      if (audioPlayer.duration) audioPlayer.currentTime = (pct / 100) * audioPlayer.duration;
     }
 
     function setVolume(val) {
@@ -660,49 +985,80 @@
       document.getElementById("vol-bar").value = audioPlayer.muted ? 0 : audioPlayer.volume;
     }
 
+    function toggleQueueDrawer() {
+      const drawer = document.getElementById("queue-drawer");
+      if (window.innerWidth < 1024) {
+        drawer.classList.toggle("hidden");
+        drawer.classList.toggle("fixed");
+        drawer.classList.toggle("inset-y-0");
+        drawer.classList.toggle("right-0");
+        drawer.classList.toggle("z-40");
+        drawer.classList.toggle("flex");
+      } else {
+        drawer.classList.toggle("lg:flex");
+      }
+    }
+
+    function openFullPlayer() {
+      if (!activeItem) return;
+      document.getElementById("full-player").classList.remove("hidden");
+    }
+
+    function closeFullPlayer() {
+      document.getElementById("full-player").classList.add("hidden");
+    }
+
     audioPlayer.addEventListener("error", () => {
       if (activeItem) {
-        showToast(
-          `Browser cannot stream "${activeItem.title}" (likely over Telegram's 20 MB bot limit).`,
-          activeItem.message_id
-        );
+        showToast(`"${activeItem.title}" exceeds Telegram's 20 MB browser streaming limit.`, activeItem.message_id);
       }
     });
 
     videoPlayer.addEventListener("error", () => {
       if (activeItem) {
-        showToast(
-          `Video exceeds Telegram's 20 MB browser proxy limit. Watch it directly in Telegram:`,
-          activeItem.message_id
-        );
+        showToast(`Video exceeds Telegram's 20 MB browser proxy limit. Watch it in Telegram:`, activeItem.message_id);
       }
     });
 
     audioPlayer.addEventListener("play", () => {
       document.getElementById("icon-play").classList.add("hidden");
       document.getElementById("icon-pause").classList.remove("hidden");
+      document.getElementById("fp-icon-play").classList.add("hidden");
+      document.getElementById("fp-icon-pause").classList.remove("hidden");
       render();
+      renderQueue();
     });
 
     audioPlayer.addEventListener("pause", () => {
       document.getElementById("icon-play").classList.remove("hidden");
       document.getElementById("icon-pause").classList.add("hidden");
+      document.getElementById("fp-icon-play").classList.remove("hidden");
+      document.getElementById("fp-icon-pause").classList.add("hidden");
       render();
+      renderQueue();
     });
 
     audioPlayer.addEventListener("timeupdate", () => {
       const cur = audioPlayer.currentTime || 0;
       const dur = audioPlayer.duration || 0;
-      document.getElementById("time-current").innerText = fmtDuration(cur) || "0:00";
-      document.getElementById("time-total").innerText = fmtDuration(dur) || "0:00";
-      if (dur > 0) document.getElementById("seek-bar").value = (cur / dur) * 100;
+      const curTxt = fmtDuration(cur) || "0:00";
+      const durTxt = fmtDuration(dur) || "0:00";
+      document.getElementById("time-current").innerText = curTxt;
+      document.getElementById("time-total").innerText = durTxt;
+      document.getElementById("fp-time-cur").innerText = curTxt;
+      document.getElementById("fp-time-tot").innerText = durTxt;
+      if (dur > 0) {
+        const pct = (cur / dur) * 100;
+        document.getElementById("seek-bar").value = pct;
+        document.getElementById("fp-seek-bar").value = pct;
+      }
     });
 
     audioPlayer.addEventListener("ended", () => {
       if (repeatMode === "one") {
         audioPlayer.currentTime = 0;
         audioPlayer.play();
-      } else if (repeatMode === "all") {
+      } else {
         playNext();
       }
     });
@@ -721,151 +1077,109 @@
         document.getElementById("search").focus();
         return;
       }
+      if (e.key === "Escape") closeFullPlayer();
       if (tag === "INPUT" || tag === "SELECT") return;
       if (e.code === "Space") { e.preventDefault(); togglePlay(); }
       if (e.key === "ArrowRight") audioPlayer.currentTime = Math.min(audioPlayer.duration || 0, audioPlayer.currentTime + 10);
       if (e.key === "ArrowLeft") audioPlayer.currentTime = Math.max(0, audioPlayer.currentTime - 10);
       if (e.key.toLowerCase() === "m") toggleMute();
+      if (e.key.toLowerCase() === "l") toggleCurrentFavorite();
     });
 
     function render() {
+      const items = getFilteredItems();
       const feed = document.getElementById("feed");
-      const q = document.getElementById("search").value.toLowerCase().trim();
-      const sort = document.getElementById("sort-select").value;
 
-      let items = allItems
-        .map((item, globalIndex) => ({ ...item, globalIndex }))
-        .filter(i => {
-          if (typeFilter === "favorites") return favorites.has(i.message_id);
-          return typeFilter === "all" || i.type === typeFilter;
-        })
-        .filter(i => categoryFilter === "All" || (i.category || "General") === categoryFilter)
-        .filter(i => !q || `${i.title || ""} ${i.artist || ""} ${i.caption || ""} ${i.category || ""}`.toLowerCase().includes(q));
+      // Update Playlist Hero Banner
+      const heroTitle = selectedCategory !== "All"
+        ? selectedCategory
+        : navType === "favorites" ? "Liked Songs"
+        : navType === "audio" ? "All Songs"
+        : navType === "video" ? "Videos"
+        : navType === "message" ? "Notes & Links"
+        : "All Media";
 
-      if (sort === "oldest") items = [...items].reverse();
-      else if (sort === "title") items.sort((a, b) => (a.title || a.caption || "").localeCompare(b.title || b.caption || ""));
-      else if (sort === "duration") items.sort((a, b) => (b.duration || 0) - (a.duration || 0));
+      const { grad: heroGrad, initials: heroInitials } = getCoverMeta(heroTitle);
+      const totalSec = items.reduce((sum, i) => sum + (Number(i.duration) || 0), 0);
+      const mins = Math.round(totalSec / 60);
 
-      document.getElementById("stats-label").innerText = `${items.length} item${items.length === 1 ? "" : "s"}`;
+      document.getElementById("playlist-title").innerText = heroTitle;
+      document.getElementById("playlist-cover").className = `w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br ${heroGrad} flex items-center justify-center shrink-0 shadow-2xl border border-white/20 text-3xl sm:text-4xl font-extrabold text-white`;
+      document.getElementById("playlist-cover").innerText = navType === "favorites" && selectedCategory === "All" ? "♥" : heroInitials;
+      document.getElementById("playlist-meta").innerText = `${items.length} item${items.length === 1 ? "" : "s"} • ~${mins} min total runtime`;
 
       if (!items.length) {
-        feed.className = "space-y-2.5";
-        feed.innerHTML = `<div class="rounded-3xl bg-slate-900/50 border border-white/10 p-12 text-center text-sm text-slate-400">No matching items found.</div>`;
+        feed.innerHTML = `<div class="rounded-2xl bg-white/[0.03] border border-white/10 p-12 text-center text-sm text-slate-400">No matching tracks or posts found.</div>`;
         return;
       }
 
-      if (viewMode === "grid") {
-        feed.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5";
-      } else {
-        feed.className = "space-y-2.5";
-      }
-
-      feed.innerHTML = items.map(item => {
-        const cat = esc(item.category || "General");
-        const isCurrent = item.file_id && item.file_id === activeItem?.file_id;
-        const isActivelyPlaying = isCurrent && !audioPlayer.paused;
+      feed.innerHTML = items.map((item, idx) => {
+        const isCurrent = activeItem?.message_id === item.message_id;
+        const isPlaying = isCurrent && !audioPlayer.paused;
         const isFav = favorites.has(item.message_id);
+        const cat = esc(item.category || "General");
         const tgLink = `https://t.me/${TG_CHANNEL}/${item.message_id}`;
 
         if (item.type === "audio" || item.type === "video") {
           const isVideo = item.type === "video";
           const dur = fmtDuration(item.duration);
           const fmt = fmtBadge(item.mime_type);
-          const { grad, initials } = getCoverStyle(`${item.title} ${item.artist}`);
-
-          if (viewMode === "grid") {
-            return `
-              <div onclick="playMedia(${item.globalIndex})" class="group cursor-pointer rounded-3xl p-4 backdrop-blur-md border transition-all flex flex-col justify-between ${
-                isCurrent
-                  ? "bg-sky-500/15 border-sky-400/50 shadow-xl shadow-sky-950/40"
-                  : "bg-slate-900/60 border-white/10 hover:bg-slate-800/70 hover:border-white/20"
-              }">
-                <div>
-                  <div class="relative h-32 rounded-2xl bg-gradient-to-br ${grad} mb-3.5 flex items-center justify-center overflow-hidden shadow-inner">
-                    <span class="text-3xl font-extrabold text-white/90 tracking-tight">${initials}</span>
-                    <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/40 backdrop-blur-md text-white">${cat}</span>
-                    ${dur ? `<span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-mono bg-black/50 backdrop-blur-md text-slate-200">${dur}</span>` : ""}
-                  </div>
-                  <h3 class="text-sm font-bold text-white truncate group-hover:text-sky-300 transition">${esc(item.title || "Untitled")}</h3>
-                  <p class="text-xs text-slate-400 truncate mt-0.5">${esc(item.artist || "")}</p>
-                </div>
-
-                <div class="flex items-center justify-between mt-3.5 pt-2.5 border-t border-white/5">
-                  <div class="flex items-center gap-1.5">
-                    <button onclick="toggleFavorite(${item.message_id}, event)" class="p-1.5 rounded-lg hover:bg-white/10 text-xs ${isFav ? "text-rose-400" : "text-slate-400"}">
-                      ${isFav ? "♥" : "♡"}
-                    </button>
-                    <a href="${tgLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open in Telegram" class="p-1.5 rounded-lg hover:bg-white/10 text-[11px] text-slate-400 hover:text-sky-300">TG ↗</a>
-                  </div>
-                  <span class="px-3 py-1 rounded-xl text-xs font-bold ${isCurrent ? "bg-sky-400 text-slate-950" : "bg-white/10 text-white group-hover:bg-sky-400 group-hover:text-slate-950"} transition">
-                    ${isVideo ? "Watch" : isActivelyPlaying ? "Playing" : "Play"}
-                  </span>
-                </div>
-              </div>`;
-          }
+          const { grad, initials } = getCoverMeta(`${item.title} ${item.artist}`);
 
           return `
-            <div onclick="playMedia(${item.globalIndex})" class="group cursor-pointer rounded-2xl p-3 sm:p-3.5 backdrop-blur-md border transition-all flex items-center justify-between gap-3 ${
-              isCurrent
-                ? "bg-sky-500/15 border-sky-400/50 shadow-lg shadow-sky-950/30"
-                : "bg-slate-900/60 border-white/10 hover:bg-slate-800/70 hover:border-white/20"
+            <div onclick="playByMessageId(${item.message_id}, true)" class="group cursor-pointer grid grid-cols-12 items-center gap-3 px-3 sm:px-4 py-2.5 rounded-xl transition ${
+              isCurrent ? "bg-white/15" : "hover:bg-white/[0.07]"
             }">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${grad} flex items-center justify-center shrink-0 text-white font-extrabold text-xs shadow-md border border-white/15">
-                  ${
-                    isActivelyPlaying
-                      ? `<div class="flex items-end gap-0.5 h-4"><span class="eq-bar w-1 bg-white rounded-full"></span><span class="eq-bar w-1 bg-white rounded-full"></span><span class="eq-bar w-1 bg-white rounded-full"></span><span class="eq-bar w-1 bg-white rounded-full"></span></div>`
-                      : isVideo
-                        ? `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>`
-                        : initials
-                  }
-                </div>
+              <!-- Track Index / Equalizer -->
+              <div class="hidden sm:flex col-span-1 items-center text-xs font-mono ${isCurrent ? "text-sky-400 font-bold" : "text-slate-500"}">
+                ${
+                  isPlaying
+                    ? `<div class="flex items-end gap-0.5 h-3.5"><span class="eq-bar w-0.5 bg-sky-400"></span><span class="eq-bar w-0.5 bg-sky-400"></span><span class="eq-bar w-0.5 bg-sky-400"></span><span class="eq-bar w-0.5 bg-sky-400"></span></div>`
+                    : `<span class="group-hover:hidden">${idx + 1}</span><span class="hidden group-hover:inline text-white">▶</span>`
+                }
+              </div>
 
+              <!-- Cover + Title & Artist -->
+              <div class="col-span-9 sm:col-span-6 flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br ${grad} flex items-center justify-center shrink-0 text-white font-extrabold text-xs shadow">
+                  ${isVideo ? "🎬" : initials}
+                </div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <h3 class="text-sm sm:text-base font-bold text-white truncate group-hover:text-sky-300 transition">${esc(item.title || "Untitled")}</h3>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/5 text-sky-300 border border-white/10 shrink-0">${cat}</span>
-                    ${fmt ? `<span class="hidden sm:inline px-1.5 py-0.5 rounded text-[9px] font-mono bg-white/5 text-slate-400 shrink-0">${fmt}</span>` : ""}
-                  </div>
-                  <p class="text-xs text-slate-400 truncate mt-0.5">
-                    ${esc(item.artist || "")}${dur ? ` • <span class="font-mono">${dur}</span>` : ""}${item.caption ? ` • ${esc(item.caption)}` : ""}
-                  </p>
+                  <div class="text-xs sm:text-sm font-bold truncate ${isCurrent ? "text-sky-400" : "text-white"}">${esc(item.title || "Untitled")}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${esc(item.artist || "")}${item.caption ? ` • ${esc(item.caption)}` : ""}</div>
                 </div>
               </div>
 
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="toggleFavorite(${item.message_id}, event)" title="Favorite" class="p-2 rounded-xl hover:bg-white/10 text-sm transition ${isFav ? "text-rose-400" : "text-slate-500 hover:text-slate-200"}">
+              <!-- Category & Format -->
+              <div class="hidden sm:flex col-span-3 items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/5 text-slate-300 truncate">${cat}</span>
+                ${fmt ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white/5 text-slate-500">${fmt}</span>` : ""}
+              </div>
+
+              <!-- Actions & Duration -->
+              <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1.5">
+                <button onclick="toggleFavorite(${item.message_id}, event)" title="Like" class="p-1.5 rounded-lg hover:bg-white/10 text-xs transition ${isFav ? "text-rose-400" : "text-slate-500 opacity-70 group-hover:opacity-100 hover:text-white"}">
                   ${isFav ? "♥" : "♡"}
                 </button>
-                <a href="${tgLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open in Telegram" class="hidden sm:inline-flex p-2 rounded-xl hover:bg-white/10 text-xs text-slate-400 hover:text-sky-300 transition">
-                  ↗
-                </a>
-                <button class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
-                  isCurrent
-                    ? "bg-sky-400 text-slate-950"
-                    : "bg-white/10 text-white group-hover:bg-sky-400 group-hover:text-slate-950"
-                }">
-                  ${isVideo ? "Watch" : isActivelyPlaying ? "Playing" : "Play"}
-                </button>
+                ${!isVideo ? `<button onclick="addToQueue(${item.message_id}, event)" title="Add to queue" class="hidden sm:inline-flex p-1.5 rounded-lg hover:bg-white/10 text-xs text-slate-400 opacity-0 group-hover:opacity-100 hover:text-sky-300 transition">+</button>` : ""}
+                <a href="${tgLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open in Telegram" class="hidden md:inline-flex p-1.5 rounded-lg hover:bg-white/10 text-[11px] text-slate-500 opacity-0 group-hover:opacity-100 hover:text-sky-300 transition">↗</a>
+                <span class="text-[11px] font-mono text-slate-400 w-10 text-right">${dur || (isVideo ? "VID" : "--:--")}</span>
               </div>
             </div>`;
         }
 
+        // Text Note Row
         return `
-          <div class="rounded-2xl p-4 bg-slate-900/50 backdrop-blur-md border border-white/10">
-            <div class="flex items-start justify-between gap-3">
-              <p class="text-sm text-slate-200 whitespace-pre-line leading-relaxed">${esc(item.caption)}</p>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/5 text-slate-300 border border-white/10 shrink-0">${cat}</span>
-            </div>
-            <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2.5">
-              <span>${new Date(item.created_at).toLocaleString()}</span>
-              <a href="${tgLink}" target="_blank" rel="noopener" class="text-slate-400 hover:text-sky-300">Open post ↗</a>
+          <div class="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start justify-between gap-3">
+            <p class="text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">${esc(item.caption)}</p>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white/5 text-slate-400">${cat}</span>
+              <a href="${tgLink}" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-sky-300">↗</a>
             </div>
           </div>`;
       }).join("");
     }
 
-    setViewMode(viewMode);
     loadItems();
     setInterval(() => loadItems(false), 30000);
     document.addEventListener("visibilitychange", () => {
