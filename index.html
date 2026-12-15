@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram Music & Feed</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem 1rem 6rem; }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; margin-bottom: 1rem; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .tab { padding: 0.45rem 0.9rem; border: none; border-radius: 6px; background: var(--card); color: var(--muted); cursor: pointer; }
+    .tab.active { background: var(--accent); color: #0f172a; font-weight: 600; }
+    .card { background: var(--card); padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 0.65rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .meta { min-width: 0; }
+    .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+    .play-btn { background: var(--accent); color: #0f172a; border: none; padding: 0.45rem 0.85rem; border-radius: 6px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; border-top: 1px solid #334155; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 1rem; }
+    .player-bar audio { flex: 1; height: 36px; }
+    #now-playing { font-size: 0.85rem; color: var(--accent); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Telegram Music & Messages</h1>
+    <div class="tabs">
+      <button class="tab active" onclick="setFilter('all', this)">All</button>
+      <button class="tab" onclick="setFilter('audio', this)">Music</button>
+      <button class="tab" onclick="setFilter('message', this)">Messages</button>
+    </div>
+    <div id="feed">Loading...</div>
+  </div>
+
+  <div class="player-bar">
+    <div id="now-playing">Select a track</div>
+    <audio id="audio-player" controls></audio>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://tg-music-worker.<your-subdomain>.workers.dev";
+    let allItems = [];
+    let currentFilter = "all";
+
+    async function loadItems() {
+      try {
+        const res = await fetch(`${WORKER_URL}/api/items`);
+        allItems = await res.json();
+        render();
+      } catch (err) {
+        document.getElementById("feed").innerText = "Failed to load feed.";
+      }
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+
+    function playTrack(fileId, title) {
+      const player = document.getElementById("audio-player");
+      player.src = `${WORKER_URL}/stream/${encodeURIComponent(fileId)}`;
+      player.play();
+      document.getElementById("now-playing").innerText = title;
+    }
+
+    function render() {
+      const feed = document.getElementById("feed");
+      const items = allItems.filter(i => currentFilter === "all" || i.type === currentFilter);
+
+      if (!items.length) {
+        feed.innerHTML = "<p style='color:#94a3b8'>No items yet. Post in your Telegram channel!</p>";
+        return;
+      }
+
+      feed.innerHTML = items.map(item => {
+        if (item.type === "audio") {
+          const safeTitle = (item.title || "Untitled").replace(/'/g, "\\'");
+          return `
+            <div class="card">
+              <div class="meta">
+                <div class="title">${item.title}</div>
+                <div class="sub">${item.artist}${item.caption ? " • " + item.caption : ""}</div>
+              </div>
+              <button class="play-btn" onclick="playTrack('${item.file_id}', '${safeTitle}')">Play</button>
+            </div>`;
+        }
+        return `
+          <div class="card">
+            <div class="meta">
+              <div class="title" style="white-space:normal;font-weight:400">${item.caption}</div>
+              <div class="sub">${new Date(item.created_at).toLocaleString()}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    loadItems();
+  </script>
+</body>
+</html>
