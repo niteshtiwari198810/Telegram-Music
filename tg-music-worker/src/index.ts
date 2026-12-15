@@ -7,6 +7,18 @@ export interface Env {
   TG_WEBHOOK_SECRET?: string;
 }
 
+interface MediaItemRow {
+  message_id: number;
+  type: "audio" | "video" | "message";
+  category: string;
+  title: string | null;
+  artist: string | null;
+  caption: string;
+  file_id: string | null;
+  mime_type: string | null;
+  duration: number | null;
+}
+
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -70,19 +82,18 @@ function detectCategory(
     return "Videos";
   }
 
-  // Text messages
   if (/https?:\/\/\S+/i.test(text)) return "Links & Bookmarks";
   if (/\b(todo|task|reminder|buy|call|pending)\b/.test(text)) return "Tasks";
   if (/\b(code|api|sql|docker|aws|git|bug|deploy|worker|supabase)\b/.test(text)) return "Tech Notes";
   return "Notes";
 }
 
-function parseMediaMessage(msg: any) {
+function parseMediaMessage(msg: any): MediaItemRow | null {
   const caption = cleanText(msg.caption);
   const docName = cleanText(msg.document?.file_name);
   const docMime = (msg.document?.mime_type || "").toLowerCase();
 
-  // 1. Check Audio (standard audio, voice notes, or audio sent as document)
+  // 1. Audio (standard audio, voice notes, or audio sent as document)
   const isDocAudio =
     msg.document && (docMime.startsWith("audio/") || AUDIO_EXT_REGEX.test(docName));
   const audioObj = msg.audio || msg.voice || (isDocAudio ? msg.document : null);
@@ -98,7 +109,7 @@ function parseMediaMessage(msg: any) {
 
     return {
       message_id: msg.message_id,
-      type: "audio" as const,
+      type: "audio",
       category: detectCategory("audio", searchable, isVoice, false),
       title,
       artist,
@@ -109,7 +120,7 @@ function parseMediaMessage(msg: any) {
     };
   }
 
-  // 2. Check Video (standard video, round video notes, or video sent as document)
+  // 2. Video (standard video, round video notes, or video sent as document)
   const isDocVideo =
     msg.document && (docMime.startsWith("video/") || VIDEO_EXT_REGEX.test(docName));
   const videoObj = msg.video || msg.video_note || (isDocVideo ? msg.document : null);
@@ -123,7 +134,7 @@ function parseMediaMessage(msg: any) {
 
     return {
       message_id: msg.message_id,
-      type: "video" as const,
+      type: "video",
       category: detectCategory("video", searchable, false, isVideoNote),
       title,
       artist: isVideoNote ? "Video Note" : "Video",
@@ -134,12 +145,12 @@ function parseMediaMessage(msg: any) {
     };
   }
 
-  // 3. Check Text Messages
+  // 3. Text Messages
   const text = cleanText(msg.text);
   if (text && !text.startsWith("/")) {
     return {
       message_id: msg.message_id,
-      type: "message" as const,
+      type: "message",
       category: detectCategory("message", text),
       title: null,
       artist: null,
