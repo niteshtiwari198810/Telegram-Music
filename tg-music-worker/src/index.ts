@@ -289,7 +289,79 @@ export default {
         headers,
       });
     }
+// 5. CHANNEL HISTORY BACKFILL: Index old channel posts by message_id range (max 20 per call)
+    if (url.pathname === "/api/backfill" && request.method === "POST") {
+      const secret = url.searchParams.get("secret");
+      if (env.TG_WEBHOOK_SECRET && secret !== env.TG_WEBHOOK_SECRET) {
+        return new Response("Unauthorized", { status: 401 });
+      }
 
+      const channelId = url.searchParams.get("channel_id"); // e.g., -1001234567890
+      const adminChatId = url.searchParams.get("admin_chat_id"); // Your personal numeric Telegram ID
+      const fromId = Number(url.searchParams.get("from") || "1");
+      const requestedTo = Number(url.searchParams.get("to") || String(fromId + 19));
+      // Cap at 20 messages per call to stay safely under Cloudflare's 50-subrequest free limit
+      const toId = Math.min(requestedTo, fromId + 19);
+
+      if (!channelId || !adminChatId) {
+        return new Response("Missing channel_id or admin_chat_id", { status: 400 });
+      }
+
+      const rows: MediaItemRow[] = [];
+
+      for (let msgId = fromId; msgId <= toId; msgId++) {
+        const fwdRes = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/forwardMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: adminChatId,
+            from_chat_id: channelId,
+            message_id: msgId,
+            disable_notification: true,
+          }),
+        });
+
+        const fwdData = (await fwdRes.json()) as { ok: boolean; result?: any };
+        if (fwdData.ok && fwdData.result) {
+          // Immediately delete the temporary forwarded copy so your chat stays clean
+          await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/deleteMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: adminChatId,
+              message_id: fwdData.result.message_id,
+            }),
+          });
+
+          // Preserve the original channel message_id
+          const parsed = parseMediaMessage({ ...fwdData.result, message_id: msgId });
+          if (parsed) rows.push(parsed);
+        }
+      }
+
+      if (rows.length > 0) {
+        const { error } = await supabase
+          .from("media_items")
+          .upsert(rows, { onConflict: "message_id" });
+
+        if (error) {
+          return new Response(JSON.stringify({ error: error.message }), {
+            status: 500,
+            headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+          });
+        }
+      }
+
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          scanned: `${fromId}..${toId}`,
+          indexed: rows.length,
+          next_from: toId + 1,
+        }),
+        { headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
+      );
+    }
     return new Response("Not Found", { status: 404 });
   },
 
