@@ -7,7 +7,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <script>
     tailwind.config = {
       darkMode: "class",
@@ -22,32 +25,92 @@
     };
   </script>
   <style>
-    body {
-      background-color: #05070e;
-      color: #f8fafc;
+    :root {
+      --bg-base: #05070e;
+      --bg-sidebar: rgba(0, 0, 0, 0.45);
+      --bg-sticky: rgba(5, 7, 14, 0.84);
+      --bg-dock: rgba(9, 13, 24, 0.94);
+      --bg-modal: #0f172a;
+      --bg-surface: rgba(255, 255, 255, 0.06);
+      --bg-surface-hover: rgba(255, 255, 255, 0.11);
+      --bg-surface-active: rgba(255, 255, 255, 0.15);
+      --border-color: rgba(255, 255, 255, 0.10);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --accent-contrast: #06101d;
+      --play-btn-bg: #ffffff;
+      --play-btn-fg: #090d16;
+      --ambient-1: rgba(14, 165, 233, 0.20);
+      --ambient-2: rgba(99, 102, 241, 0.16);
     }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .th-sidebar { background-color: var(--bg-sidebar); border-color: var(--border-color); }
+    .th-sticky { background-color: var(--bg-sticky); border-color: var(--border-color); }
+    .th-dock { background-color: var(--bg-dock); border-color: var(--border-color); }
+    .th-modal { background-color: var(--bg-modal); border-color: var(--border-color); color: var(--text-main); }
+    .th-surface { background-color: var(--bg-surface); border-color: var(--border-color); }
+    .th-surface-hover:hover { background-color: var(--bg-surface-hover); }
+    .th-active { background-color: var(--bg-surface-active); }
+    .th-border { border-color: var(--border-color); }
+    .th-text { color: var(--text-main); }
+    .th-muted { color: var(--text-muted); }
+    .th-dim { color: var(--text-dim); }
+    .th-accent-text { color: var(--accent); }
+    .th-accent-pill {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .th-accent-btn {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+    .th-play-circle {
+      background-color: var(--play-btn-bg);
+      color: var(--play-btn-fg);
+    }
+
+    select.th-select {
+      background-color: var(--bg-surface);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+    select.th-select option {
+      background-color: var(--bg-modal);
+      color: var(--text-main);
+    }
+
     @keyframes eq {
       0%, 100% { height: 3px; }
       50% { height: 14px; }
     }
+    .eq-bar { background-color: var(--accent); }
     .eq-bar:nth-child(1) { animation: eq 0.7s ease-in-out infinite; }
     .eq-bar:nth-child(2) { animation: eq 0.5s ease-in-out infinite 0.15s; }
     .eq-bar:nth-child(3) { animation: eq 0.8s ease-in-out infinite 0.3s; }
     .eq-bar:nth-child(4) { animation: eq 0.6s ease-in-out infinite 0.1s; }
 
-    /* Custom sleek scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Custom range sliders */
     input[type="range"].player-slider {
       -webkit-appearance: none;
       appearance: none;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(148, 163, 184, 0.25);
       border-radius: 999px;
       height: 4px;
       cursor: pointer;
@@ -58,8 +121,8 @@
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
       transition: transform 0.12s ease;
     }
     input[type="range"].player-slider:hover::-webkit-slider-thumb {
@@ -67,24 +130,40 @@
     }
   </style>
 </head>
-<body class="h-[100dvh] flex flex-col overflow-hidden antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+<body class="h-[100dvh] flex flex-col overflow-hidden antialiased">
 
   <!-- Dynamic Ambient Glow Backdrop -->
-  <div id="ambient-bg" class="pointer-events-none fixed inset-0 -z-10 transition-all duration-1000 opacity-60"
-    style="background: radial-gradient(circle at 25% 10%, rgba(14, 165, 233, 0.18), transparent 45%), radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15), transparent 45%);">
-  </div>
+  <div id="ambient-bg" class="pointer-events-none fixed inset-0 -z-10 transition-all duration-1000 opacity-75"></div>
 
-  <!-- Notification / Large File Toast -->
-  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-white/15 p-4 shadow-2xl shadow-black/70">
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl th-modal backdrop-blur-xl border p-4 shadow-2xl">
     <div class="flex items-start gap-3">
-      <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 mt-0.5 text-sm font-bold">♪</div>
+      <div class="w-8 h-8 rounded-xl th-accent-pill border flex items-center justify-center shrink-0 mt-0.5 text-sm font-bold">♪</div>
       <div class="flex-1 min-w-0">
-        <p id="toast-msg" class="text-xs font-medium text-slate-200 leading-relaxed"></p>
+        <p id="toast-msg" class="text-xs font-medium th-text leading-relaxed"></p>
         <div class="flex items-center gap-2 mt-2.5">
-          <a id="toast-tg-link" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Open in Telegram ↗</a>
-          <button onclick="hideToast()" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-400 transition">Dismiss</button>
+          <a id="toast-tg-link" href="#" target="_blank" rel="noopener"
+            class="hidden px-3 py-1 rounded-lg th-accent-btn text-xs font-bold transition">Open in Telegram ↗</a>
+          <button onclick="hideToast()"
+            class="px-2.5 py-1 rounded-lg th-surface th-surface-hover text-xs th-muted transition">Dismiss</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Theme Picker Modal / Popover -->
+  <div id="theme-modal" onclick="if(event.target === this) closeThemeModal()"
+    class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl th-modal border p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-sm font-extrabold th-text">Appearance & Theme</h3>
+          <p class="text-[11px] th-muted">Choose your studio color palette</p>
+        </div>
+        <button onclick="closeThemeModal()" class="px-2.5 py-1 rounded-xl th-surface th-surface-hover text-xs font-semibold th-text">✕</button>
+      </div>
+      <div id="theme-options" class="space-y-2"></div>
     </div>
   </div>
 
@@ -92,114 +171,140 @@
   <div class="flex-1 flex min-h-0 overflow-hidden">
 
     <!-- LEFT SIDEBAR (Desktop) -->
-    <aside class="hidden md:flex w-64 shrink-0 flex-col bg-black/40 backdrop-blur-xl border-r border-white/10 p-4">
+    <aside class="hidden md:flex w-64 shrink-0 flex-col th-sidebar backdrop-blur-xl border-r p-4">
       <!-- Brand -->
       <div class="flex items-center gap-3 px-2 mb-6">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/25">
-          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        <div class="w-9 h-9 rounded-xl th-accent-btn flex items-center justify-center shadow-lg">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
           </svg>
         </div>
         <div>
-          <span class="font-extrabold tracking-tight text-white text-base block leading-none">Pulse Player</span>
-          <span class="text-[10px] font-mono text-sky-400">@musics_man_07</span>
+          <span class="font-extrabold tracking-tight th-text text-base block leading-none">Pulse Player</span>
+          <span class="text-[10px] font-mono th-accent-text">@musics_man_07</span>
         </div>
       </div>
 
       <!-- Library Nav -->
       <div class="space-y-1 mb-6">
-        <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Library</div>
-        <button data-nav="all" onclick="selectNav('all', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-white transition">
+        <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider th-dim">Library</div>
+        <button data-nav="all" onclick="selectNav('all', 'All')"
+          class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-active th-text transition">
           <span class="flex items-center gap-2.5"><span>🏠</span> All Media</span>
-          <span id="nav-count-all" class="font-mono text-[11px] text-slate-400">0</span>
+          <span id="nav-count-all" class="font-mono text-[11px] th-muted">0</span>
         </button>
-        <button data-nav="audio" onclick="selectNav('audio', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition">
+        <button data-nav="audio" onclick="selectNav('audio', 'All')"
+          class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-muted th-surface-hover transition">
           <span class="flex items-center gap-2.5"><span>🎵</span> Songs</span>
-          <span id="nav-count-audio" class="font-mono text-[11px] text-slate-500">0</span>
+          <span id="nav-count-audio" class="font-mono text-[11px] th-dim">0</span>
         </button>
-        <button data-nav="favorites" onclick="selectNav('favorites', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition">
-          <span class="flex items-center gap-2.5"><span class="text-rose-400">♥</span> Liked Songs</span>
-          <span id="nav-count-favorites" class="font-mono text-[11px] text-slate-500">0</span>
+        <button data-nav="favorites" onclick="selectNav('favorites', 'All')"
+          class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-muted th-surface-hover transition">
+          <span class="flex items-center gap-2.5"><span class="text-rose-500">♥</span> Liked Songs</span>
+          <span id="nav-count-favorites" class="font-mono text-[11px] th-dim">0</span>
         </button>
-        <button data-nav="video" onclick="selectNav('video', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition">
+        <button data-nav="video" onclick="selectNav('video', 'All')"
+          class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-muted th-surface-hover transition">
           <span class="flex items-center gap-2.5"><span>🎬</span> Videos</span>
-          <span id="nav-count-video" class="font-mono text-[11px] text-slate-500">0</span>
+          <span id="nav-count-video" class="font-mono text-[11px] th-dim">0</span>
         </button>
-        <button data-nav="message" onclick="selectNav('message', 'All')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition">
+        <button data-nav="message" onclick="selectNav('message', 'All')"
+          class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-muted th-surface-hover transition">
           <span class="flex items-center gap-2.5"><span>📝</span> Notes</span>
-          <span id="nav-count-message" class="font-mono text-[11px] text-slate-500">0</span>
+          <span id="nav-count-message" class="font-mono text-[11px] th-dim">0</span>
         </button>
       </div>
 
       <!-- Auto-Generated Playlists (Categories) -->
       <div class="flex-1 flex flex-col min-h-0">
-        <div class="px-2.5 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Smart Playlists</div>
+        <div class="px-2.5 pb-2 text-[10px] font-bold uppercase tracking-wider th-dim">Smart Playlists</div>
         <div id="sidebar-playlists" class="flex-1 overflow-y-auto space-y-1 pr-1"></div>
       </div>
 
-      <!-- Sync Status Footer -->
-      <div class="pt-3 mt-3 border-t border-white/10 flex items-center justify-between px-2 text-[11px] text-slate-400">
+      <!-- Theme & Sync Status Footer -->
+      <div class="pt-3 mt-3 border-t th-border flex items-center justify-between px-2 text-[11px] th-muted">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="sync-status" class="font-mono">Live</span>
         </div>
-        <button onclick="loadItems(true)" title="Sync now" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-sky-400 transition">
-          <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-        </button>
+        <div class="flex items-center gap-1">
+          <button onclick="openThemeModal()" title="Change Theme"
+            class="px-2 py-1 rounded-lg th-surface th-surface-hover text-[11px] font-semibold th-text transition">
+            🎨 Theme
+          </button>
+          <button onclick="loadItems(true)" title="Sync now"
+            class="p-1.5 rounded-lg th-surface-hover th-muted hover:th-accent-text transition">
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
       </div>
     </aside>
 
     <!-- CENTER MAIN STAGE -->
     <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
       <!-- Sticky Top Search & Toolbar -->
-      <div class="sticky top-0 z-20 bg-[#05070e]/80 backdrop-blur-xl border-b border-white/5 px-4 sm:px-6 py-3">
-        <div class="flex items-center gap-2.5">
+      <div class="sticky top-0 z-20 th-sticky backdrop-blur-xl border-b px-4 sm:px-6 py-3">
+        <div class="flex items-center gap-2">
           <!-- Mobile Brand Icon -->
-          <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          <div class="md:hidden w-9 h-9 rounded-xl th-accent-btn flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+            </svg>
           </div>
 
           <!-- Search Input -->
           <div class="relative flex-1 max-w-xl">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            <svg class="w-4 h-4 th-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
             </svg>
-            <input
-              id="search"
-              type="search"
-              oninput="render()"
-              placeholder="What do you want to play? (Press /)"
-              class="w-full pl-10 pr-4 py-2 rounded-full bg-white/10 hover:bg-white/15 focus:bg-slate-900 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 transition"
-            />
+            <input id="search" type="search" oninput="render()" placeholder="What do you want to play? (Press /)"
+              class="w-full pl-10 pr-4 py-2 rounded-full th-surface th-surface-hover border text-xs sm:text-sm th-text placeholder:opacity-60 focus:outline-none transition" />
           </div>
 
           <!-- Sort Selector -->
-          <select id="sort-select" onchange="render()" class="hidden sm:block py-2 px-3 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-slate-300 focus:outline-none focus:border-sky-400">
+          <select id="sort-select" onchange="render()"
+            class="hidden sm:block py-2 px-3 rounded-full th-select border text-xs font-medium focus:outline-none">
             <option value="newest">Newest</option>
             <option value="oldest">Oldest</option>
             <option value="title">Title A–Z</option>
             <option value="duration">Longest</option>
           </select>
 
+          <!-- Theme Switcher Button -->
+          <button onclick="openThemeModal()" title="Switch Theme"
+            class="px-3 py-2 rounded-full th-surface th-surface-hover border text-xs font-semibold th-text flex items-center gap-1.5 shrink-0 transition">
+            <span id="active-theme-dot" class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent)"></span>
+            <span class="hidden sm:inline" id="active-theme-label">Midnight</span>
+          </button>
+
           <!-- Queue Drawer Toggle -->
-          <button onclick="toggleQueueDrawer()" title="Toggle Up Next Queue" class="px-3 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 shrink-0 transition">
-            <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <button onclick="toggleQueueDrawer()" title="Toggle Up Next Queue"
+            class="px-3 py-2 rounded-full th-surface th-surface-hover border text-xs font-semibold th-text flex items-center gap-1.5 shrink-0 transition">
+            <svg class="w-4 h-4 th-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h10m-10 4h6" />
             </svg>
             <span class="hidden sm:inline">Queue</span>
-            <span id="queue-badge" class="px-1.5 py-0.2 rounded-full bg-sky-500/20 text-sky-300 font-mono text-[10px]">0</span>
+            <span id="queue-badge" class="px-1.5 py-0.2 rounded-full th-accent-pill font-mono text-[10px]">0</span>
           </button>
         </div>
 
         <!-- Mobile Horizontal Filter Strip -->
         <div class="flex md:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5">
-          <button data-nav="all" onclick="selectNav('all', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-sky-400 text-slate-950 shrink-0">All</button>
-          <button data-nav="audio" onclick="selectNav('audio', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0">Songs</button>
-          <button data-nav="favorites" onclick="selectNav('favorites', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0">♥ Liked</button>
-          <button data-nav="video" onclick="selectNav('video', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0">Videos</button>
-          <button data-nav="message" onclick="selectNav('message', 'All')" class="mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0">Notes</button>
+          <button data-nav="all" onclick="selectNav('all', 'All')"
+            class="mob-nav px-3 py-1 rounded-full text-xs font-semibold th-accent-btn shrink-0">All</button>
+          <button data-nav="audio" onclick="selectNav('audio', 'All')"
+            class="mob-nav px-3 py-1 rounded-full text-xs font-semibold th-surface th-muted shrink-0">Songs</button>
+          <button data-nav="favorites" onclick="selectNav('favorites', 'All')"
+            class="mob-nav px-3 py-1 rounded-full text-xs font-semibold th-surface th-muted shrink-0">♥ Liked</button>
+          <button data-nav="video" onclick="selectNav('video', 'All')"
+            class="mob-nav px-3 py-1 rounded-full text-xs font-semibold th-surface th-muted shrink-0">Videos</button>
+          <button data-nav="message" onclick="selectNav('message', 'All')"
+            class="mob-nav px-3 py-1 rounded-full text-xs font-semibold th-surface th-muted shrink-0">Notes</button>
           <div id="mobile-cat-pills" class="flex items-center gap-1.5"></div>
         </div>
       </div>
@@ -208,41 +313,51 @@
       <div class="px-4 sm:px-6 pt-5 pb-12 space-y-6">
 
         <!-- Video Theater Player (Hidden until a video is watched) -->
-        <section id="video-stage" class="hidden rounded-3xl bg-black/90 border border-indigo-500/40 p-4 shadow-2xl">
+        <section id="video-stage" class="hidden rounded-3xl bg-black/95 border th-border p-4 shadow-2xl">
           <div class="flex items-center justify-between gap-3 mb-3">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-indigo-500/20 text-indigo-300">Theater</span>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded th-accent-pill border">Theater</span>
               <h2 id="video-title" class="text-sm font-bold text-white truncate">Video</h2>
             </div>
             <div class="flex items-center gap-2">
-              <a id="video-tg-link" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-sky-300">Telegram ↗</a>
-              <button onclick="closeVideo()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white">Close ✕</button>
+              <a id="video-tg-link" href="#" target="_blank" rel="noopener"
+                class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-sky-300">Telegram ↗</a>
+              <button onclick="closeVideo()"
+                class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white">Close ✕</button>
             </div>
           </div>
           <video id="video-player" controls playsinline class="w-full max-h-[440px] rounded-2xl bg-black"></video>
         </section>
 
-        <!-- Spotify/Apple Music Style Playlist Hero Header -->
-        <section id="playlist-hero" class="rounded-3xl bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <!-- Playlist Hero Header -->
+        <section id="playlist-hero"
+          class="rounded-3xl th-surface border p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
           <div class="flex items-center sm:items-end gap-4 sm:gap-5 min-w-0">
-            <div id="playlist-cover" class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-700 flex items-center justify-center shrink-0 shadow-2xl shadow-sky-950/60 border border-white/20 text-3xl sm:text-4xl font-extrabold text-white">
+            <div id="playlist-cover"
+              class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-700 flex items-center justify-center shrink-0 shadow-2xl border border-white/20 text-3xl sm:text-4xl font-extrabold text-white">
               ♪
             </div>
             <div class="min-w-0">
-              <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Cloud Playlist</span>
-              <h1 id="playlist-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white truncate mt-1">All Media</h1>
-              <p id="playlist-meta" class="text-xs sm:text-sm text-slate-400 mt-1.5">Loading your Telegram library...</p>
+              <span class="text-[10px] font-bold uppercase tracking-widest th-accent-text">Cloud Playlist</span>
+              <h1 id="playlist-title"
+                class="text-2xl sm:text-4xl font-extrabold tracking-tight th-text truncate mt-1">All Media</h1>
+              <p id="playlist-meta" class="text-xs sm:text-sm th-muted mt-1.5">Loading your Telegram library...</p>
             </div>
           </div>
 
           <div class="flex items-center gap-2.5 shrink-0">
-            <button onclick="playAllVisible(false)" class="px-5 py-2.5 rounded-full bg-sky-400 hover:bg-sky-300 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-sky-400/25 transition">
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <button onclick="playAllVisible(false)"
+              class="px-5 py-2.5 rounded-full th-accent-btn hover:brightness-110 active:scale-95 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
               <span>Play All</span>
             </button>
-            <button onclick="playAllVisible(true)" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 border border-white/10 transition">
-              <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h5l2 3m4 6l2 3h3M4 20h5l9-14h2M15 4h5v5m0 6v5h-5" />
+            <button onclick="playAllVisible(true)"
+              class="px-4 py-2.5 rounded-full th-surface th-surface-hover active:scale-95 th-text font-semibold text-xs sm:text-sm flex items-center gap-1.5 border transition">
+              <svg class="w-4 h-4 th-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M4 4h5l2 3m4 6l2 3h3M4 20h5l9-14h2M15 4h5v5m0 6v5h-5" />
               </svg>
               <span>Shuffle</span>
             </button>
@@ -250,7 +365,8 @@
         </section>
 
         <!-- Tracklist Table Header (Desktop) -->
-        <div id="table-header" class="hidden sm:grid grid-cols-12 gap-3 px-4 pb-2 border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div id="table-header"
+          class="hidden sm:grid grid-cols-12 gap-3 px-4 pb-2 border-b th-border text-[11px] font-bold uppercase tracking-wider th-dim">
           <div class="col-span-1">#</div>
           <div class="col-span-6">Title</div>
           <div class="col-span-3">Playlist / Tag</div>
@@ -259,111 +375,137 @@
 
         <!-- Tracklist Rows -->
         <div id="feed" class="space-y-1">
-          <div class="py-12 text-center text-sm text-slate-400">Syncing tracks from Telegram...</div>
+          <div class="py-12 text-center text-sm th-muted">Syncing tracks from Telegram...</div>
         </div>
       </div>
     </main>
 
     <!-- RIGHT QUEUE & LIVE VISUALIZER DRAWER -->
-    <aside id="queue-drawer" class="hidden lg:flex w-80 shrink-0 flex-col bg-black/45 backdrop-blur-xl border-l border-white/10 p-4">
+    <aside id="queue-drawer"
+      class="hidden lg:flex w-80 shrink-0 flex-col th-sidebar backdrop-blur-xl border-l p-4">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Now Playing & Queue</h2>
-        <button onclick="toggleQueueDrawer()" class="lg:hidden p-1 rounded-lg bg-white/10 text-xs text-slate-300">✕</button>
+        <h2 class="text-xs font-extrabold uppercase tracking-wider th-muted">Now Playing & Queue</h2>
+        <button onclick="toggleQueueDrawer()"
+          class="lg:hidden p-1 rounded-lg th-surface text-xs th-text">✕</button>
       </div>
 
       <!-- Live Web Audio Spectrum Visualizer -->
-      <div class="rounded-2xl bg-slate-950/90 border border-white/10 p-3 mb-4">
-        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1.5">
+      <div class="rounded-2xl th-surface border p-3 mb-4">
+        <div class="flex items-center justify-between text-[10px] font-mono th-muted mb-1.5">
           <span>LIVE SPECTRUM</span>
-          <span id="viz-format" class="text-sky-400">IDLE</span>
+          <span id="viz-format" class="th-accent-text font-semibold">IDLE</span>
         </div>
         <canvas id="visualizer-canvas" width="260" height="56" class="w-full h-14 rounded-lg"></canvas>
       </div>
 
       <!-- Up Next Scroll List -->
-      <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-2">
+      <div class="flex items-center justify-between text-[11px] font-bold th-muted mb-2">
         <span>Up Next</span>
-        <button onclick="clearUpcomingQueue()" class="text-[10px] text-slate-500 hover:text-sky-400 transition">Clear</button>
+        <button onclick="clearUpcomingQueue()"
+          class="text-[10px] th-dim hover:th-accent-text transition">Clear</button>
       </div>
       <div id="queue-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
-        <p class="text-xs text-slate-500 py-6 text-center">Play any song to build your queue.</p>
+        <p class="text-xs th-dim py-6 text-center">Play any song to build your queue.</p>
       </div>
     </aside>
   </div>
 
   <!-- BOTTOM PLAYER DOCK -->
-  <footer class="h-24 shrink-0 bg-slate-950/95 backdrop-blur-2xl border-t border-white/10 px-3 sm:px-6 flex flex-col justify-center z-30">
+  <footer class="h-24 shrink-0 th-dock backdrop-blur-2xl border-t px-3 sm:px-6 flex flex-col justify-center z-30">
     <div class="max-w-screen-2xl w-full mx-auto">
       <!-- Progress Scrub Row -->
       <div class="flex items-center gap-2.5 mb-1.5">
-        <span id="time-current" class="text-[10px] font-mono text-slate-400 w-9 text-right">0:00</span>
-        <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" class="player-slider flex-1" />
-        <span id="time-total" class="text-[10px] font-mono text-slate-400 w-9">0:00</span>
+        <span id="time-current" class="text-[10px] font-mono th-muted w-9 text-right">0:00</span>
+        <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)"
+          class="player-slider flex-1" />
+        <span id="time-total" class="text-[10px] font-mono th-muted w-9">0:00</span>
       </div>
 
       <!-- Controls Row -->
       <div class="flex items-center justify-between gap-3">
-        <!-- Left: Active Track (Tap on mobile to open Full-Screen Player) -->
+        <!-- Left: Active Track -->
         <div onclick="openFullPlayer()" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group">
-          <div id="dock-art" class="w-11 h-11 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 flex items-center justify-center shrink-0 text-sky-400 font-extrabold text-xs shadow-md">
+          <div id="dock-art"
+            class="w-11 h-11 rounded-xl th-surface border flex items-center justify-center shrink-0 th-accent-text font-extrabold text-xs shadow-md">
             ♪
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <div id="now-playing" class="text-xs sm:text-sm font-bold text-white truncate group-hover:text-sky-300 transition">Select a track</div>
+              <div id="now-playing"
+                class="text-xs sm:text-sm font-bold th-text truncate transition">Select a track</div>
             </div>
-            <div id="now-artist" class="text-[11px] text-slate-400 truncate">Ready to stream</div>
+            <div id="now-artist" class="text-[11px] th-muted truncate">Ready to stream</div>
           </div>
         </div>
 
         <!-- Center: Playback Transport -->
         <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <button id="btn-shuffle" onclick="toggleShuffle()" title="Shuffle" class="p-2 rounded-full text-slate-400 hover:text-white transition">
+          <button id="btn-shuffle" onclick="toggleShuffle()" title="Shuffle"
+            class="p-2 rounded-full th-muted hover:th-text transition">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h5l2 3m4 6l2 3h3M4 20h5l9-14h2M15 4h5v5m0 6v5h-5" />
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 4h5l2 3m4 6l2 3h3M4 20h5l9-14h2M15 4h5v5m0 6v5h-5" />
             </svg>
           </button>
 
-          <button onclick="playPrev()" title="Previous" class="p-1.5 rounded-full text-slate-300 hover:text-white transition">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          <button onclick="playPrev()" title="Previous"
+            class="p-1.5 rounded-full th-muted hover:th-text transition">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+            </svg>
           </button>
 
-          <button id="btn-play-pause" onclick="togglePlay()" title="Play / Pause (Space)" class="w-10 h-10 rounded-full bg-white hover:scale-105 active:scale-95 text-slate-950 flex items-center justify-center shadow-lg transition">
-            <svg id="icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <button id="btn-play-pause" onclick="togglePlay()" title="Play / Pause (Space)"
+            class="w-10 h-10 rounded-full th-play-circle hover:scale-105 active:scale-95 flex items-center justify-center shadow-lg transition">
+            <svg id="icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
           </button>
 
-          <button onclick="playNext()" title="Next" class="p-1.5 rounded-full text-slate-300 hover:text-white transition">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          <button onclick="playNext()" title="Next"
+            class="p-1.5 rounded-full th-muted hover:th-text transition">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg>
           </button>
 
-          <button id="btn-repeat" onclick="cycleRepeat()" title="Repeat" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 transition">
+          <button id="btn-repeat" onclick="cycleRepeat()" title="Repeat"
+            class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold th-accent-pill border transition">
             All
           </button>
         </div>
 
         <!-- Right: Like, Speed, Volume, Expand Fullscreen -->
         <div class="flex items-center gap-2 flex-1 justify-end">
-          <button id="dock-fav-btn" onclick="toggleCurrentFavorite()" title="Like song" class="hidden sm:inline-flex p-2 rounded-full text-slate-400 hover:text-rose-400 transition">
+          <button id="dock-fav-btn" onclick="toggleCurrentFavorite()" title="Like song"
+            class="hidden sm:inline-flex p-2 rounded-full th-muted hover:text-rose-500 transition">
             ♡
           </button>
 
-          <button id="btn-speed" onclick="cycleSpeed()" title="Playback speed" class="hidden md:inline-flex px-2 py-1 rounded-md bg-white/5 hover:bg-white/10 text-[10px] font-mono text-slate-300 transition">
+          <button id="btn-speed" onclick="cycleSpeed()" title="Playback speed"
+            class="hidden md:inline-flex px-2 py-1 rounded-md th-surface th-surface-hover text-[10px] font-mono th-text transition">
             1.0x
           </button>
 
           <div class="hidden md:flex items-center gap-1.5">
-            <button onclick="toggleMute()" title="Mute (M)" class="text-slate-400 hover:text-white transition">
+            <button onclick="toggleMute()" title="Mute (M)" class="th-muted hover:th-text transition">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07" />
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07" />
               </svg>
             </button>
-            <input id="vol-bar" type="range" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" class="player-slider w-20" />
+            <input id="vol-bar" type="range" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)"
+              class="player-slider w-20" />
           </div>
 
-          <button onclick="openFullPlayer()" title="Full-Screen Now Playing" class="p-2 rounded-full bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition">
+          <button onclick="openFullPlayer()" title="Full-Screen Now Playing"
+            class="p-2 rounded-full th-surface th-surface-hover th-text transition">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
             </svg>
           </button>
         </div>
@@ -372,44 +514,49 @@
     <audio id="audio-player" crossorigin="anonymous" preload="metadata"></audio>
   </footer>
 
-  <!-- FULL-SCREEN NOW PLAYING OVERLAY (Spotify / Apple Music Mobile & Desktop Mode) -->
-  <div id="full-player" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-3xl flex flex-col justify-between p-6 sm:p-10">
+  <!-- FULL-SCREEN NOW PLAYING OVERLAY -->
+  <div id="full-player"
+    class="fixed inset-0 z-50 hidden th-dock backdrop-blur-3xl flex flex-col justify-between p-6 sm:p-10">
     <!-- Top Bar -->
     <div class="max-w-xl w-full mx-auto flex items-center justify-between">
-      <button onclick="closeFullPlayer()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
+      <button onclick="closeFullPlayer()" class="p-2 rounded-full th-surface th-surface-hover th-text transition">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
       </button>
       <div class="text-center">
-        <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Playing From Cloud</div>
-        <div id="fp-category" class="text-xs font-bold text-sky-400">Music</div>
+        <div class="text-[10px] font-bold uppercase tracking-widest th-muted">Playing From Cloud</div>
+        <div id="fp-category" class="text-xs font-bold th-accent-text">Music</div>
       </div>
-      <a id="fp-tg-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-semibold text-slate-200 hover:text-white">
+      <a id="fp-tg-link" href="#" target="_blank" rel="noopener"
+        class="px-3 py-1.5 rounded-full th-surface th-surface-hover text-xs font-semibold th-text">
         Telegram ↗
       </a>
     </div>
 
     <!-- Center Album Art & Track Info -->
     <div class="max-w-xl w-full mx-auto my-auto flex flex-col items-center text-center py-4">
-      <div id="fp-art" class="w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-gradient-to-br from-sky-500 to-indigo-700 shadow-2xl shadow-black/80 border border-white/20 flex items-center justify-center text-6xl font-extrabold text-white mb-7 transition-transform duration-500">
+      <div id="fp-art"
+        class="w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-gradient-to-br from-sky-500 to-indigo-700 shadow-2xl border border-white/20 flex items-center justify-center text-6xl font-extrabold text-white mb-7 transition-transform duration-500">
         ♪
       </div>
 
       <div class="w-full flex items-center justify-between gap-4 text-left px-1">
         <div class="min-w-0">
-          <h2 id="fp-title" class="text-xl sm:text-2xl font-extrabold text-white truncate">Select a track</h2>
-          <p id="fp-artist" class="text-sm text-slate-400 truncate mt-0.5">Unknown Artist</p>
+          <h2 id="fp-title" class="text-xl sm:text-2xl font-extrabold th-text truncate">Select a track</h2>
+          <p id="fp-artist" class="text-sm th-muted truncate mt-0.5">Unknown Artist</p>
         </div>
-        <button id="fp-fav-btn" onclick="toggleCurrentFavorite()" class="p-3 rounded-full bg-white/5 hover:bg-white/10 text-xl text-slate-300 shrink-0 transition">
+        <button id="fp-fav-btn" onclick="toggleCurrentFavorite()"
+          class="p-3 rounded-full th-surface th-surface-hover text-xl th-muted shrink-0 transition">
           ♡
         </button>
       </div>
 
       <!-- Full-screen Scrub Bar -->
       <div class="w-full mt-6">
-        <input id="fp-seek-bar" type="range" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" class="player-slider w-full" />
-        <div class="flex justify-between text-xs font-mono text-slate-400 mt-1.5">
+        <input id="fp-seek-bar" type="range" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)"
+          class="player-slider w-full" />
+        <div class="flex justify-between text-xs font-mono th-muted mt-1.5">
           <span id="fp-time-cur">0:00</span>
           <span id="fp-time-tot">0:00</span>
         </div>
@@ -417,33 +564,83 @@
 
       <!-- Full-screen Transport -->
       <div class="flex items-center justify-center gap-6 sm:gap-8 mt-5">
-        <button onclick="toggleShuffle()" id="fp-shuffle" class="p-2 text-slate-400 hover:text-white transition">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h5l2 3m4 6l2 3h3M4 20h5l9-14h2M15 4h5v5m0 6v5h-5" /></svg>
+        <button onclick="toggleShuffle()" id="fp-shuffle" class="p-2 th-muted hover:th-text transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M4 4h5l2 3m4 6l2 3h3M4 20h5l9-14h2M15 4h5v5m0 6v5h-5" />
+          </svg>
         </button>
-        <button onclick="playPrev()" class="p-2 text-white hover:scale-110 transition">
-          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        <button onclick="playPrev()" class="p-2 th-text hover:scale-110 transition">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+          </svg>
         </button>
-        <button onclick="togglePlay()" class="w-16 h-16 rounded-full bg-white text-slate-950 flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition">
-          <svg id="fp-icon-play" class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          <svg id="fp-icon-pause" class="w-8 h-8 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        <button onclick="togglePlay()"
+          class="w-16 h-16 rounded-full th-play-circle flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition">
+          <svg id="fp-icon-play" class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="fp-icon-pause" class="w-8 h-8 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
         </button>
-        <button onclick="playNext()" class="p-2 text-white hover:scale-110 transition">
-          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        <button onclick="playNext()" class="p-2 th-text hover:scale-110 transition">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+          </svg>
         </button>
-        <button onclick="cycleRepeat()" id="fp-repeat" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-mono font-bold text-sky-300">
+        <button onclick="cycleRepeat()" id="fp-repeat"
+          class="px-2.5 py-1 rounded-lg th-accent-pill border text-xs font-mono font-bold">
           All
         </button>
       </div>
     </div>
 
     <!-- Bottom Extra Tools: Speed & Sleep Timer -->
-    <div class="max-w-xl w-full mx-auto flex items-center justify-between gap-3 pt-4 border-t border-white/10 text-xs">
-      <button onclick="cycleSpeed()" id="fp-speed" class="px-3 py-1.5 rounded-full bg-white/10 text-slate-200 font-mono">
+    <div class="max-w-xl w-full mx-auto flex items-center justify-between gap-3 pt-4 border-t th-border text-xs">
+      <button onclick="cycleSpeed()" id="fp-speed"
+        class="px-3 py-1.5 rounded-full th-surface th-text font-mono">
         Speed: 1.0x
       </button>
-      <button onclick="cycleSleepTimer()" id="btn-sleep" class="px-3 py-1.5 rounded-full bg-white/10 text-slate-200 font-mono">
+      <button onclick="cycleSleepTimer()" id="btn-sleep"
+        class="px-3 py-1.5 rounded-full th-surface th-text font-mono">
         Sleep Timer: Off
       </button>
+    </div>
+  </div>
+
+  <!-- Telegram Web Embed Modal for >20 MB Files -->
+  <div id="tg-embed-modal" onclick="if(event.target === this) closeTgEmbed()"
+    class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl th-modal border p-4 sm:p-5 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="min-w-0">
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded th-accent-pill border">
+            Telegram Cloud Stream (&gt;20 MB)
+          </span>
+          <h3 id="tg-embed-title" class="text-sm font-bold th-text truncate mt-1">Media Post</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="tg-embed-external" href="#" target="_blank" rel="noopener"
+            class="px-3 py-1.5 rounded-xl th-accent-btn text-xs font-bold transition">
+            Open in App ↗
+          </a>
+          <button onclick="closeTgEmbed()"
+            class="px-2.5 py-1.5 rounded-xl th-surface th-surface-hover text-xs font-semibold th-text transition">
+            ✕
+          </button>
+        </div>
+      </div>
+      <iframe
+        id="tg-embed-frame"
+        class="w-full h-60 rounded-2xl bg-slate-950 border th-border"
+        frameborder="0"
+        scrolling="no"
+        allow="autoplay; encrypted-media"
+      ></iframe>
+      <p class="text-[11px] th-muted mt-2.5 text-center">
+        Tap play inside the widget above. For multi-GB movies, use <span class="th-accent-text font-semibold">Open in App ↗</span>.
+      </p>
     </div>
   </div>
 
@@ -451,15 +648,162 @@
     const WORKER_URL = "https://tg-music-worker.tg-music-5476.workers.dev";
     const TG_CHANNEL = "musics_man_07";
 
+    // Curated Studio Themes
+    const THEMES = {
+      midnight: {
+        name: "Midnight Sky",
+        shortName: "Midnight",
+        desc: "Deep space navy & electric sky",
+        isDark: true,
+        vars: {
+          "--bg-base": "#05070e",
+          "--bg-sidebar": "rgba(0, 0, 0, 0.45)",
+          "--bg-sticky": "rgba(5, 7, 14, 0.84)",
+          "--bg-dock": "rgba(9, 13, 24, 0.94)",
+          "--bg-modal": "#0f172a",
+          "--bg-surface": "rgba(255, 255, 255, 0.06)",
+          "--bg-surface-hover": "rgba(255, 255, 255, 0.11)",
+          "--bg-surface-active": "rgba(255, 255, 255, 0.15)",
+          "--border-color": "rgba(255, 255, 255, 0.10)",
+          "--text-main": "#f8fafc",
+          "--text-muted": "#94a3b8",
+          "--text-dim": "#64748b",
+          "--accent": "#38bdf8",
+          "--accent-strong": "#0284c7",
+          "--accent-soft": "rgba(56, 189, 248, 0.18)",
+          "--accent-contrast": "#06101d",
+          "--play-btn-bg": "#ffffff",
+          "--play-btn-fg": "#090d16",
+          "--ambient-1": "rgba(14, 165, 233, 0.20)",
+          "--ambient-2": "rgba(99, 102, 241, 0.16)",
+        },
+      },
+      emerald: {
+        name: "Emerald Pulse",
+        shortName: "Emerald",
+        desc: "Obsidian charcoal & vibrant green",
+        isDark: true,
+        vars: {
+          "--bg-base": "#070a09",
+          "--bg-sidebar": "rgba(0, 0, 0, 0.50)",
+          "--bg-sticky": "rgba(7, 10, 9, 0.85)",
+          "--bg-dock": "rgba(10, 15, 13, 0.95)",
+          "--bg-modal": "#111916",
+          "--bg-surface": "rgba(255, 255, 255, 0.06)",
+          "--bg-surface-hover": "rgba(255, 255, 255, 0.11)",
+          "--bg-surface-active": "rgba(16, 185, 129, 0.18)",
+          "--border-color": "rgba(255, 255, 255, 0.10)",
+          "--text-main": "#f8fafc",
+          "--text-muted": "#9ca3af",
+          "--text-dim": "#6b7280",
+          "--accent": "#10b981",
+          "--accent-strong": "#059669",
+          "--accent-soft": "rgba(16, 185, 129, 0.18)",
+          "--accent-contrast": "#04130d",
+          "--play-btn-bg": "#10b981",
+          "--play-btn-fg": "#04130d",
+          "--ambient-1": "rgba(16, 185, 129, 0.20)",
+          "--ambient-2": "rgba(20, 184, 166, 0.14)",
+        },
+      },
+      sunset: {
+        name: "Sunset Velvet",
+        shortName: "Velvet",
+        desc: "Warm burgundy night & coral rose",
+        isDark: true,
+        vars: {
+          "--bg-base": "#0d060b",
+          "--bg-sidebar": "rgba(12, 4, 9, 0.55)",
+          "--bg-sticky": "rgba(13, 6, 11, 0.85)",
+          "--bg-dock": "rgba(19, 9, 16, 0.95)",
+          "--bg-modal": "#1c0f18",
+          "--bg-surface": "rgba(255, 255, 255, 0.06)",
+          "--bg-surface-hover": "rgba(255, 255, 255, 0.11)",
+          "--bg-surface-active": "rgba(251, 113, 133, 0.18)",
+          "--border-color": "rgba(255, 255, 255, 0.10)",
+          "--text-main": "#fff1f2",
+          "--text-muted": "#fda4af",
+          "--text-dim": "#be8a98",
+          "--accent": "#fb7185",
+          "--accent-strong": "#e11d48",
+          "--accent-soft": "rgba(251, 113, 133, 0.18)",
+          "--accent-contrast": "#19050b",
+          "--play-btn-bg": "#fb7185",
+          "--play-btn-fg": "#19050b",
+          "--ambient-1": "rgba(244, 63, 94, 0.22)",
+          "--ambient-2": "rgba(245, 158, 11, 0.15)",
+        },
+      },
+      cyber: {
+        name: "Cyber Neon",
+        shortName: "Neon",
+        desc: "Ultraviolet night & electric magenta",
+        isDark: true,
+        vars: {
+          "--bg-base": "#070510",
+          "--bg-sidebar": "rgba(8, 5, 18, 0.55)",
+          "--bg-sticky": "rgba(7, 5, 16, 0.85)",
+          "--bg-dock": "rgba(12, 9, 26, 0.95)",
+          "--bg-modal": "#15102b",
+          "--bg-surface": "rgba(255, 255, 255, 0.06)",
+          "--bg-surface-hover": "rgba(255, 255, 255, 0.12)",
+          "--bg-surface-active": "rgba(232, 121, 249, 0.18)",
+          "--border-color": "rgba(255, 255, 255, 0.11)",
+          "--text-main": "#faf5ff",
+          "--text-muted": "#c4b5fd",
+          "--text-dim": "#8b7ec8",
+          "--accent": "#e879f9",
+          "--accent-strong": "#c026d3",
+          "--accent-soft": "rgba(232, 121, 249, 0.18)",
+          "--accent-contrast": "#16041c",
+          "--play-btn-bg": "#e879f9",
+          "--play-btn-fg": "#16041c",
+          "--ambient-1": "rgba(217, 70, 239, 0.22)",
+          "--ambient-2": "rgba(34, 211, 238, 0.16)",
+        },
+      },
+      daylight: {
+        name: "Daylight Crisp",
+        shortName: "Light",
+        desc: "Clean frosted daylight & ocean blue",
+        isDark: false,
+        vars: {
+          "--bg-base": "#f1f5f9",
+          "--bg-sidebar": "rgba(255, 255, 255, 0.82)",
+          "--bg-sticky": "rgba(241, 245, 249, 0.86)",
+          "--bg-dock": "rgba(255, 255, 255, 0.95)",
+          "--bg-modal": "#ffffff",
+          "--bg-surface": "rgba(15, 23, 42, 0.05)",
+          "--bg-surface-hover": "rgba(15, 23, 42, 0.09)",
+          "--bg-surface-active": "rgba(2, 132, 199, 0.13)",
+          "--border-color": "rgba(15, 23, 42, 0.10)",
+          "--text-main": "#0f172a",
+          "--text-muted": "#475569",
+          "--text-dim": "#64748b",
+          "--accent": "#0284c7",
+          "--accent-strong": "#0369a1",
+          "--accent-soft": "rgba(2, 132, 199, 0.14)",
+          "--accent-contrast": "#ffffff",
+          "--play-btn-bg": "#0f172a",
+          "--play-btn-fg": "#ffffff",
+          "--ambient-1": "rgba(14, 165, 233, 0.14)",
+          "--ambient-2": "rgba(99, 102, 241, 0.10)",
+        },
+      },
+    };
+
+    let currentTheme = localStorage.getItem("tg_theme") || "midnight";
+    if (!THEMES[currentTheme]) currentTheme = "midnight";
+
     let allItems = [];
     let lastHash = "";
-    let navType = "all"; // "all" | "audio" | "video" | "favorites" | "message"
+    let navType = "all";
     let selectedCategory = "All";
     let favorites = new Set(JSON.parse(localStorage.getItem("tg_favorites") || "[]"));
 
-    let queue = []; // Array of message_id in playback order
+    let queue = [];
     let activeItem = null;
-    let repeatMode = "all"; // "all" | "one" | "off"
+    let repeatMode = "all";
     let shuffle = false;
     const speeds = [1.0, 1.25, 1.5, 0.75];
     let speedIdx = 0;
@@ -467,7 +811,6 @@
     let sleepMinutes = 0;
     let sleepTimeout = null;
 
-    // Web Audio API Visualizer state
     let audioCtx = null;
     let analyser = null;
     let dataArray = null;
@@ -484,6 +827,60 @@
       { grad: "from-rose-500 via-pink-600 to-purple-900", c1: "#f43f5e", c2: "#581c87" },
       { grad: "from-cyan-400 via-sky-600 to-slate-900", c1: "#22d3ee", c2: "#0369a1" },
     ];
+
+    function applyTheme(key) {
+      const theme = THEMES[key] || THEMES.midnight;
+      currentTheme = key;
+      localStorage.setItem("tg_theme", key);
+
+      const root = document.documentElement;
+      root.classList.toggle("dark", theme.isDark);
+      Object.entries(theme.vars).forEach(([prop, val]) => {
+        root.style.setProperty(prop, val);
+      });
+
+      document.getElementById("active-theme-dot").style.backgroundColor = theme.vars["--accent"];
+      document.getElementById("active-theme-label").innerText = theme.shortName;
+
+      if (!activeItem) {
+        document.getElementById("ambient-bg").style.background =
+          `radial-gradient(circle at 25% 10%, ${theme.vars["--ambient-1"]}, transparent 48%), radial-gradient(circle at 80% 20%, ${theme.vars["--ambient-2"]}, transparent 48%)`;
+      }
+      renderThemeOptions();
+    }
+
+    function renderThemeOptions() {
+      const container = document.getElementById("theme-options");
+      if (!container) return;
+      container.innerHTML = Object.entries(THEMES).map(([key, t]) => {
+        const active = key === currentTheme;
+        return `
+          <button onclick="applyTheme('${key}'); closeThemeModal();"
+            class="w-full flex items-center justify-between gap-3 p-3 rounded-2xl border text-left transition ${
+              active ? "th-accent-pill" : "th-surface th-surface-hover"
+            }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-xl border border-white/15 flex items-center justify-center shrink-0 shadow"
+                style="background: linear-gradient(135deg, ${t.vars["--bg-base"]} 45%, ${t.vars["--accent"]} 100%);">
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold th-text">${t.name}</div>
+                <div class="text-[11px] th-muted truncate">${t.desc}</div>
+              </div>
+            </div>
+            <span class="text-xs font-bold ${active ? "th-accent-text" : "opacity-0"}">✓</span>
+          </button>`;
+      }).join("");
+    }
+
+    function openThemeModal() {
+      renderThemeOptions();
+      document.getElementById("theme-modal").classList.remove("hidden");
+    }
+
+    function closeThemeModal() {
+      document.getElementById("theme-modal").classList.add("hidden");
+    }
 
     function esc(str) {
       return String(str || "")
@@ -502,7 +899,6 @@
       return { ...palette, initials };
     }
 
-    // Generate 256x256 PNG cover data-URL for Lock Screen MediaSession artwork
     function makeArtworkDataUrl(seed) {
       const { c1, c2, initials } = getCoverMeta(seed);
       const canvas = document.createElement("canvas");
@@ -558,7 +954,26 @@
       document.getElementById("toast").classList.add("hidden");
     }
 
-    // Initialize Real Web Audio API Visualizer on first playback
+    // Telegram Web Embed Modal for >20MB files
+    function openTgEmbed(item) {
+      if (!item) return;
+      hideToast();
+      closeFullPlayer();
+      audioPlayer.pause();
+
+      const isDark = THEMES[currentTheme]?.isDark ? 1 : 0;
+      const postUrl = `https://t.me/${TG_CHANNEL}/${item.message_id}`;
+      document.getElementById("tg-embed-title").innerText = item.title || "Telegram Media";
+      document.getElementById("tg-embed-external").href = postUrl;
+      document.getElementById("tg-embed-frame").src = `${postUrl}?embed=1&userpic=false&dark=${isDark}`;
+      document.getElementById("tg-embed-modal").classList.remove("hidden");
+    }
+
+    function closeTgEmbed() {
+      document.getElementById("tg-embed-frame").removeAttribute("src");
+      document.getElementById("tg-embed-modal").classList.add("hidden");
+    }
+
     function initVisualizer() {
       if (vizStarted) {
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
@@ -589,6 +1004,7 @@
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
+      const theme = THEMES[currentTheme] || THEMES.midnight;
       const bars = 28;
       const barWidth = (w / bars) - 2;
       if (analyser && !audioPlayer.paused) {
@@ -605,8 +1021,8 @@
           }
         }
         const grad = ctx.createLinearGradient(0, h, 0, 0);
-        grad.addColorStop(0, "#0284c7");
-        grad.addColorStop(1, "#38bdf8");
+        grad.addColorStop(0, theme.vars["--accent-strong"]);
+        grad.addColorStop(1, theme.vars["--accent"]);
         ctx.fillStyle = grad;
         ctx.fillRect(i * (barWidth + 2), h - val, barWidth, val);
       }
@@ -657,15 +1073,15 @@
       document.querySelectorAll(".nav-btn").forEach(btn => {
         const active = btn.dataset.nav === type && category === "All";
         btn.className = active
-          ? "nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-white transition"
-          : "nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition";
+          ? "nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-active th-text transition"
+          : "nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-muted th-surface-hover transition";
       });
 
       document.querySelectorAll(".mob-nav").forEach(btn => {
         const active = btn.dataset.nav === type && category === "All";
         btn.className = active
-          ? "mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-sky-400 text-slate-950 shrink-0"
-          : "mob-nav px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 shrink-0";
+          ? "mob-nav px-3 py-1 rounded-full text-xs font-semibold th-accent-btn shrink-0"
+          : "mob-nav px-3 py-1 rounded-full text-xs font-semibold th-surface th-muted shrink-0";
       });
 
       renderPlaylists();
@@ -686,7 +1102,7 @@
         const { grad, initials } = getCoverMeta(cat);
         return `
           <button data-cat="${esc(cat)}" class="pl-item w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-left transition ${
-            active ? "bg-sky-500/20 text-sky-300" : "text-slate-400 hover:text-white hover:bg-white/5"
+            active ? "th-accent-pill border" : "th-muted th-surface-hover"
           }">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-6 h-6 rounded-lg bg-gradient-to-br ${grad} text-[10px] font-extrabold text-white flex items-center justify-center shrink-0">${initials}</span>
@@ -704,7 +1120,7 @@
       mobPills.innerHTML = categories.map(cat => {
         const active = selectedCategory === cat;
         return `<button data-cat="${esc(cat)}" class="mob-cat px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${
-          active ? "bg-sky-400 text-slate-950" : "bg-white/5 text-slate-400 border border-white/10"
+          active ? "th-accent-btn" : "th-surface th-muted border"
         }">${esc(cat)}</button>`;
       }).join("");
 
@@ -741,7 +1157,7 @@
       let ids = visibleAudio.map(i => i.message_id);
       if (shuffleOrder) {
         shuffle = true;
-        document.getElementById("btn-shuffle").classList.add("text-sky-400");
+        document.getElementById("btn-shuffle").classList.add("th-accent-text");
         ids = ids.sort(() => Math.random() - 0.5);
       }
       queue = ids;
@@ -768,7 +1184,6 @@
         return;
       }
 
-      // Audio track
       closeVideo();
       initVisualizer();
 
@@ -795,8 +1210,7 @@
       document.getElementById("now-artist").innerText = `${item.artist || "Unknown Artist"} • ${item.category || "Music"}`;
       document.getElementById("viz-format").innerText = fmtBadge(item.mime_type) || "STREAM";
 
-      // Full-screen player sync
-      document.getElementById("fp-art").className = `w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-gradient-to-br ${grad} shadow-2xl shadow-black/80 border border-white/20 flex items-center justify-center text-6xl font-extrabold text-white mb-7`;
+      document.getElementById("fp-art").className = `w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-gradient-to-br ${grad} shadow-2xl border border-white/20 flex items-center justify-center text-6xl font-extrabold text-white mb-7`;
       document.getElementById("fp-art").innerText = initials;
       document.getElementById("fp-title").innerText = item.title || "Untitled";
       document.getElementById("fp-artist").innerText = item.artist || "Unknown Artist";
@@ -840,29 +1254,29 @@
       document.getElementById("queue-badge").innerText = queue.length;
       const container = document.getElementById("queue-list");
       if (!queue.length) {
-        container.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">Queue is empty. Click Play or + on any track.</p>`;
+        container.innerHTML = `<p class="text-xs th-dim py-8 text-center">Queue is empty. Click Play or + on any track.</p>`;
         return;
       }
 
-      container.innerHTML = queue.map((id, idx) => {
+      container.innerHTML = queue.map(id => {
         const track = allItems.find(i => i.message_id === id);
         if (!track) return "";
         const isCurrent = activeItem?.message_id === id;
         const { grad, initials } = getCoverMeta(`${track.title} ${track.artist}`);
         return `
           <div onclick="playByMessageId(${id}, false)" class="group cursor-pointer flex items-center justify-between gap-2 p-2 rounded-xl transition ${
-            isCurrent ? "bg-sky-500/20 border border-sky-400/30" : "hover:bg-white/5"
+            isCurrent ? "th-accent-pill border" : "th-surface-hover"
           }">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-lg bg-gradient-to-br ${grad} text-[10px] font-bold text-white flex items-center justify-center shrink-0">
                 ${isCurrent && !audioPlayer.paused ? "▶" : initials}
               </div>
               <div class="min-w-0">
-                <div class="text-xs font-semibold ${isCurrent ? "text-sky-300" : "text-slate-200"} truncate">${esc(track.title || "Untitled")}</div>
-                <div class="text-[10px] text-slate-500 truncate">${esc(track.artist || "")}</div>
+                <div class="text-xs font-semibold ${isCurrent ? "th-accent-text" : "th-text"} truncate">${esc(track.title || "Untitled")}</div>
+                <div class="text-[10px] th-dim truncate">${esc(track.artist || "")}</div>
               </div>
             </div>
-            <button onclick="removeFromQueue(${id}, event)" title="Remove" class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 text-xs transition">✕</button>
+            <button onclick="removeFromQueue(${id}, event)" title="Remove" class="opacity-0 group-hover:opacity-100 p-1 th-dim hover:text-rose-500 text-xs transition">✕</button>
           </div>`;
       }).join("");
     }
@@ -916,8 +1330,8 @@
 
     function toggleShuffle() {
       shuffle = !shuffle;
-      document.getElementById("btn-shuffle").classList.toggle("text-sky-400", shuffle);
-      document.getElementById("fp-shuffle").classList.toggle("text-sky-400", shuffle);
+      document.getElementById("btn-shuffle").classList.toggle("th-accent-text", shuffle);
+      document.getElementById("fp-shuffle").classList.toggle("th-accent-text", shuffle);
     }
 
     function cycleSpeed() {
@@ -966,9 +1380,9 @@
       const dockBtn = document.getElementById("dock-fav-btn");
       const fpBtn = document.getElementById("fp-fav-btn");
       dockBtn.innerText = isFav ? "♥" : "♡";
-      dockBtn.classList.toggle("text-rose-400", Boolean(isFav));
+      dockBtn.classList.toggle("text-rose-500", Boolean(isFav));
       fpBtn.innerText = isFav ? "♥" : "♡";
-      fpBtn.classList.toggle("text-rose-400", Boolean(isFav));
+      fpBtn.classList.toggle("text-rose-500", Boolean(isFav));
     }
 
     function seekAudio(pct) {
@@ -1008,16 +1422,13 @@
       document.getElementById("full-player").classList.add("hidden");
     }
 
+    // Automatic Fallback to Telegram Web Embed Modal for >20MB files
     audioPlayer.addEventListener("error", () => {
-      if (activeItem) {
-        showToast(`"${activeItem.title}" exceeds Telegram's 20 MB browser streaming limit.`, activeItem.message_id);
-      }
+      if (activeItem) openTgEmbed(activeItem);
     });
 
     videoPlayer.addEventListener("error", () => {
-      if (activeItem) {
-        showToast(`Video exceeds Telegram's 20 MB browser proxy limit. Watch it in Telegram:`, activeItem.message_id);
-      }
+      if (activeItem) openTgEmbed(activeItem);
     });
 
     audioPlayer.addEventListener("play", () => {
@@ -1077,7 +1488,11 @@
         document.getElementById("search").focus();
         return;
       }
-      if (e.key === "Escape") closeFullPlayer();
+      if (e.key === "Escape") {
+        closeFullPlayer();
+        closeTgEmbed();
+        closeThemeModal();
+      }
       if (tag === "INPUT" || tag === "SELECT") return;
       if (e.code === "Space") { e.preventDefault(); togglePlay(); }
       if (e.key === "ArrowRight") audioPlayer.currentTime = Math.min(audioPlayer.duration || 0, audioPlayer.currentTime + 10);
@@ -1090,7 +1505,6 @@
       const items = getFilteredItems();
       const feed = document.getElementById("feed");
 
-      // Update Playlist Hero Banner
       const heroTitle = selectedCategory !== "All"
         ? selectedCategory
         : navType === "favorites" ? "Liked Songs"
@@ -1109,7 +1523,7 @@
       document.getElementById("playlist-meta").innerText = `${items.length} item${items.length === 1 ? "" : "s"} • ~${mins} min total runtime`;
 
       if (!items.length) {
-        feed.innerHTML = `<div class="rounded-2xl bg-white/[0.03] border border-white/10 p-12 text-center text-sm text-slate-400">No matching tracks or posts found.</div>`;
+        feed.innerHTML = `<div class="rounded-2xl th-surface border p-12 text-center text-sm th-muted">No matching tracks or posts found.</div>`;
         return;
       }
 
@@ -1128,14 +1542,14 @@
 
           return `
             <div onclick="playByMessageId(${item.message_id}, true)" class="group cursor-pointer grid grid-cols-12 items-center gap-3 px-3 sm:px-4 py-2.5 rounded-xl transition ${
-              isCurrent ? "bg-white/15" : "hover:bg-white/[0.07]"
+              isCurrent ? "th-active" : "th-surface-hover"
             }">
               <!-- Track Index / Equalizer -->
-              <div class="hidden sm:flex col-span-1 items-center text-xs font-mono ${isCurrent ? "text-sky-400 font-bold" : "text-slate-500"}">
+              <div class="hidden sm:flex col-span-1 items-center text-xs font-mono ${isCurrent ? "th-accent-text font-bold" : "th-dim"}">
                 ${
                   isPlaying
-                    ? `<div class="flex items-end gap-0.5 h-3.5"><span class="eq-bar w-0.5 bg-sky-400"></span><span class="eq-bar w-0.5 bg-sky-400"></span><span class="eq-bar w-0.5 bg-sky-400"></span><span class="eq-bar w-0.5 bg-sky-400"></span></div>`
-                    : `<span class="group-hover:hidden">${idx + 1}</span><span class="hidden group-hover:inline text-white">▶</span>`
+                    ? `<div class="flex items-end gap-0.5 h-3.5"><span class="eq-bar w-0.5"></span><span class="eq-bar w-0.5"></span><span class="eq-bar w-0.5"></span><span class="eq-bar w-0.5"></span></div>`
+                    : `<span class="group-hover:hidden">${idx + 1}</span><span class="hidden group-hover:inline th-text">▶</span>`
                 }
               </div>
 
@@ -1145,41 +1559,41 @@
                   ${isVideo ? "🎬" : initials}
                 </div>
                 <div class="min-w-0">
-                  <div class="text-xs sm:text-sm font-bold truncate ${isCurrent ? "text-sky-400" : "text-white"}">${esc(item.title || "Untitled")}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${esc(item.artist || "")}${item.caption ? ` • ${esc(item.caption)}` : ""}</div>
+                  <div class="text-xs sm:text-sm font-bold truncate ${isCurrent ? "th-accent-text" : "th-text"}">${esc(item.title || "Untitled")}</div>
+                  <div class="text-[11px] th-muted truncate">${esc(item.artist || "")}${item.caption ? ` • ${esc(item.caption)}` : ""}</div>
                 </div>
               </div>
 
               <!-- Category & Format -->
               <div class="hidden sm:flex col-span-3 items-center gap-1.5 min-w-0">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/5 text-slate-300 truncate">${cat}</span>
-                ${fmt ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white/5 text-slate-500">${fmt}</span>` : ""}
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold th-surface th-muted truncate">${cat}</span>
+                ${fmt ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono th-surface th-dim">${fmt}</span>` : ""}
               </div>
 
               <!-- Actions & Duration -->
               <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1.5">
-                <button onclick="toggleFavorite(${item.message_id}, event)" title="Like" class="p-1.5 rounded-lg hover:bg-white/10 text-xs transition ${isFav ? "text-rose-400" : "text-slate-500 opacity-70 group-hover:opacity-100 hover:text-white"}">
+                <button onclick="toggleFavorite(${item.message_id}, event)" title="Like" class="p-1.5 rounded-lg th-surface-hover text-xs transition ${isFav ? "text-rose-500" : "th-dim opacity-70 group-hover:opacity-100 hover:th-text"}">
                   ${isFav ? "♥" : "♡"}
                 </button>
-                ${!isVideo ? `<button onclick="addToQueue(${item.message_id}, event)" title="Add to queue" class="hidden sm:inline-flex p-1.5 rounded-lg hover:bg-white/10 text-xs text-slate-400 opacity-0 group-hover:opacity-100 hover:text-sky-300 transition">+</button>` : ""}
-                <a href="${tgLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open in Telegram" class="hidden md:inline-flex p-1.5 rounded-lg hover:bg-white/10 text-[11px] text-slate-500 opacity-0 group-hover:opacity-100 hover:text-sky-300 transition">↗</a>
-                <span class="text-[11px] font-mono text-slate-400 w-10 text-right">${dur || (isVideo ? "VID" : "--:--")}</span>
+                ${!isVideo ? `<button onclick="addToQueue(${item.message_id}, event)" title="Add to queue" class="hidden sm:inline-flex p-1.5 rounded-lg th-surface-hover text-xs th-muted opacity-0 group-hover:opacity-100 hover:th-accent-text transition">+</button>` : ""}
+                <a href="${tgLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open in Telegram" class="hidden md:inline-flex p-1.5 rounded-lg th-surface-hover text-[11px] th-dim opacity-0 group-hover:opacity-100 hover:th-accent-text transition">↗</a>
+                <span class="text-[11px] font-mono th-muted w-10 text-right">${dur || (isVideo ? "VID" : "--:--")}</span>
               </div>
             </div>`;
         }
 
-        // Text Note Row
         return `
-          <div class="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start justify-between gap-3">
-            <p class="text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">${esc(item.caption)}</p>
+          <div class="px-4 py-3 rounded-xl th-surface border flex items-start justify-between gap-3">
+            <p class="text-xs sm:text-sm th-text whitespace-pre-line leading-relaxed">${esc(item.caption)}</p>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white/5 text-slate-400">${cat}</span>
-              <a href="${tgLink}" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-sky-300">↗</a>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold th-surface th-muted">${cat}</span>
+              <a href="${tgLink}" target="_blank" rel="noopener" class="text-xs th-dim hover:th-accent-text">↗</a>
             </div>
           </div>`;
       }).join("");
     }
 
+    applyTheme(currentTheme);
     loadItems();
     setInterval(() => loadItems(false), 30000);
     document.addEventListener("visibilitychange", () => {
