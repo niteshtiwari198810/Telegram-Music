@@ -152,7 +152,7 @@
     </div>
   </div>
 
-  <!-- Theme Picker Modal / Popover -->
+  <!-- Theme Picker Modal -->
   <div id="theme-modal" onclick="if(event.target === this) closeThemeModal()"
     class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl th-modal border p-5 shadow-2xl">
@@ -185,9 +185,9 @@
         </div>
       </div>
 
-      <!-- Library Nav -->
+      <!-- Library & Folders Nav -->
       <div class="space-y-1 mb-6">
-        <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider th-dim">Library</div>
+        <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider th-dim">Folders & Library</div>
         <button data-nav="all" onclick="selectNav('all', 'All')"
           class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-active th-text transition">
           <span class="flex items-center gap-2.5"><span>🏠</span> All Media</span>
@@ -195,8 +195,13 @@
         </button>
         <button data-nav="audio" onclick="selectNav('audio', 'All')"
           class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-muted th-surface-hover transition">
-          <span class="flex items-center gap-2.5"><span>🎵</span> Songs</span>
+          <span class="flex items-center gap-2.5"><span>🎵</span> Songs (&le;20 MB)</span>
           <span id="nav-count-audio" class="font-mono text-[11px] th-dim">0</span>
+        </button>
+        <button data-nav="large" onclick="selectNav('large', 'All')"
+          class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-muted th-surface-hover transition">
+          <span class="flex items-center gap-2.5"><span>📦</span> Large Files (&gt;20 MB)</span>
+          <span id="nav-count-large" class="font-mono text-[11px] text-amber-400">0</span>
         </button>
         <button data-nav="favorites" onclick="selectNav('favorites', 'All')"
           class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold th-muted th-surface-hover transition">
@@ -273,6 +278,7 @@
             <option value="oldest">Oldest</option>
             <option value="title">Title A–Z</option>
             <option value="duration">Longest</option>
+            <option value="size">Largest Size</option>
           </select>
 
           <!-- Theme Switcher Button -->
@@ -299,6 +305,8 @@
             class="mob-nav px-3 py-1 rounded-full text-xs font-semibold th-accent-btn shrink-0">All</button>
           <button data-nav="audio" onclick="selectNav('audio', 'All')"
             class="mob-nav px-3 py-1 rounded-full text-xs font-semibold th-surface th-muted shrink-0">Songs</button>
+          <button data-nav="large" onclick="selectNav('large', 'All')"
+            class="mob-nav px-3 py-1 rounded-full text-xs font-semibold th-surface text-amber-400 shrink-0">📦 &gt;20 MB</button>
           <button data-nav="favorites" onclick="selectNav('favorites', 'All')"
             class="mob-nav px-3 py-1 rounded-full text-xs font-semibold th-surface th-muted shrink-0">♥ Liked</button>
           <button data-nav="video" onclick="selectNav('video', 'All')"
@@ -338,7 +346,7 @@
               ♪
             </div>
             <div class="min-w-0">
-              <span class="text-[10px] font-bold uppercase tracking-widest th-accent-text">Cloud Playlist</span>
+              <span id="playlist-badge" class="text-[10px] font-bold uppercase tracking-widest th-accent-text">Cloud Playlist</span>
               <h1 id="playlist-title"
                 class="text-2xl sm:text-4xl font-extrabold tracking-tight th-text truncate mt-1">All Media</h1>
               <p id="playlist-meta" class="text-xs sm:text-sm th-muted mt-1.5">Loading your Telegram library...</p>
@@ -369,7 +377,7 @@
           class="hidden sm:grid grid-cols-12 gap-3 px-4 pb-2 border-b th-border text-[11px] font-bold uppercase tracking-wider th-dim">
           <div class="col-span-1">#</div>
           <div class="col-span-6">Title</div>
-          <div class="col-span-3">Playlist / Tag</div>
+          <div class="col-span-3">Playlist / Size</div>
           <div class="col-span-2 text-right">Duration</div>
         </div>
 
@@ -389,7 +397,7 @@
           class="lg:hidden p-1 rounded-lg th-surface text-xs th-text">✕</button>
       </div>
 
-      <!-- Live Web Audio Spectrum Visualizer -->
+      <!-- Animated Spectrum Visualizer -->
       <div class="rounded-2xl th-surface border p-3 mb-4">
         <div class="flex items-center justify-between text-[10px] font-mono th-muted mb-1.5">
           <span>LIVE SPECTRUM</span>
@@ -511,7 +519,8 @@
         </div>
       </div>
     </div>
-    <audio id="audio-player" crossorigin="anonymous" preload="metadata"></audio>
+    <!-- Standard <audio> without crossorigin so Telegram Worker streams play cleanly -->
+    <audio id="audio-player" preload="metadata"></audio>
   </footer>
 
   <!-- FULL-SCREEN NOW PLAYING OVERLAY -->
@@ -615,15 +624,15 @@
     <div class="w-full max-w-lg rounded-3xl th-modal border p-4 sm:p-5 shadow-2xl">
       <div class="flex items-center justify-between gap-3 mb-3">
         <div class="min-w-0">
-          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded th-accent-pill border">
-            Telegram Cloud Stream (&gt;20 MB)
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
+            Large File (&gt;20 MB)
           </span>
           <h3 id="tg-embed-title" class="text-sm font-bold th-text truncate mt-1">Media Post</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <a id="tg-embed-external" href="#" target="_blank" rel="noopener"
             class="px-3 py-1.5 rounded-xl th-accent-btn text-xs font-bold transition">
-            Open in App ↗
+            Open in Telegram ↗
           </a>
           <button onclick="closeTgEmbed()"
             class="px-2.5 py-1.5 rounded-xl th-surface th-surface-hover text-xs font-semibold th-text transition">
@@ -638,17 +647,18 @@
         scrolling="no"
         allow="autoplay; encrypted-media"
       ></iframe>
-      <p class="text-[11px] th-muted mt-2.5 text-center">
-        Tap play inside the widget above. For multi-GB movies, use <span class="th-accent-text font-semibold">Open in App ↗</span>.
+      <p class="text-[11px] th-muted mt-2.5 text-center leading-relaxed">
+        Files over 20 MB cannot stream via Telegram's public Bot API. If you are not logged into Telegram in this browser, click <span class="th-accent-text font-semibold">Open in Telegram ↗</span> to launch the Telegram app.
       </p>
     </div>
   </div>
 
   <script>
     const WORKER_URL = "https://tg-music-worker.tg-music-5476.workers.dev";
+    const MTPROTO_URL = ""; // Optional: set to your MTProto streamer URL if you deploy one for logged-out >20MB browser playback
     const TG_CHANNEL = "musics_man_07";
+    const MAX_BOT_BYTES = 20 * 1024 * 1024; // 20 MB Telegram Bot API cap
 
-    // Curated Studio Themes
     const THEMES = {
       midnight: {
         name: "Midnight Sky",
@@ -800,6 +810,7 @@
     let navType = "all";
     let selectedCategory = "All";
     let favorites = new Set(JSON.parse(localStorage.getItem("tg_favorites") || "[]"));
+    let largeIds = new Set(JSON.parse(localStorage.getItem("tg_large_ids") || "[]"));
 
     let queue = [];
     let activeItem = null;
@@ -810,11 +821,7 @@
 
     let sleepMinutes = 0;
     let sleepTimeout = null;
-
-    let audioCtx = null;
-    let analyser = null;
-    let dataArray = null;
-    let vizStarted = false;
+    let vizLoopStarted = false;
 
     const audioPlayer = document.getElementById("audio-player");
     const videoPlayer = document.getElementById("video-player");
@@ -827,6 +834,27 @@
       { grad: "from-rose-500 via-pink-600 to-purple-900", c1: "#f43f5e", c2: "#581c87" },
       { grad: "from-cyan-400 via-sky-600 to-slate-900", c1: "#22d3ee", c2: "#0369a1" },
     ];
+
+    function isLargeItem(item) {
+      if (!item || item.type === "message") return false;
+      if (item.file_size && Number(item.file_size) > MAX_BOT_BYTES) return true;
+      return largeIds.has(item.message_id);
+    }
+
+    function markItemAsLarge(msgId) {
+      if (!msgId) return;
+      largeIds.add(msgId);
+      localStorage.setItem("tg_large_ids", JSON.stringify([...largeIds]));
+      updateNavCounts();
+      render();
+    }
+
+    function fmtBytes(bytes) {
+      const n = Number(bytes);
+      if (!n || isNaN(n)) return "";
+      if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+      return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+    }
 
     function applyTheme(key) {
       const theme = THEMES[key] || THEMES.midnight;
@@ -954,7 +982,6 @@
       document.getElementById("toast").classList.add("hidden");
     }
 
-    // Telegram Web Embed Modal for >20MB files
     function openTgEmbed(item) {
       if (!item) return;
       hideToast();
@@ -974,58 +1001,38 @@
       document.getElementById("tg-embed-modal").classList.add("hidden");
     }
 
-    function initVisualizer() {
-      if (vizStarted) {
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-        return;
-      }
-      vizStarted = true;
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-        const source = audioCtx.createMediaElementSource(audioPlayer);
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 64;
-        source.connect(analyser);
-        analyser.connect(audioCtx.destination);
-        dataArray = new Uint8Array(analyser.frequencyBinCount);
-      } catch {
-        analyser = null;
-      }
-      drawVisualizerLoop();
-    }
+    function startVisualizer() {
+      if (vizLoopStarted) return;
+      vizLoopStarted = true;
+      function drawLoop() {
+        requestAnimationFrame(drawLoop);
+        const canvas = document.getElementById("visualizer-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
 
-    function drawVisualizerLoop() {
-      requestAnimationFrame(drawVisualizerLoop);
-      const canvas = document.getElementById("visualizer-canvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
+        const theme = THEMES[currentTheme] || THEMES.midnight;
+        const bars = 28;
+        const barWidth = (w / bars) - 2;
+        const t = Date.now() / 150;
 
-      const theme = THEMES[currentTheme] || THEMES.midnight;
-      const bars = 28;
-      const barWidth = (w / bars) - 2;
-      if (analyser && !audioPlayer.paused) {
-        analyser.getByteFrequencyData(dataArray);
-      }
-
-      for (let i = 0; i < bars; i++) {
-        let val = 4;
-        if (!audioPlayer.paused) {
-          if (analyser && dataArray) {
-            val = Math.max(4, (dataArray[i] / 255) * h);
-          } else {
-            val = Math.max(4, (Math.sin(Date.now() / 160 + i * 0.6) * 0.5 + 0.5) * (h * 0.75));
+        for (let i = 0; i < bars; i++) {
+          let val = 4;
+          if (!audioPlayer.paused) {
+            const wave = Math.sin(t + i * 0.55) * 0.5 + 0.5;
+            const pulse = Math.cos(t * 1.4 - i * 0.3) * 0.5 + 0.5;
+            val = Math.max(5, (wave * 0.6 + pulse * 0.4) * (h * 0.85));
           }
+          const grad = ctx.createLinearGradient(0, h, 0, 0);
+          grad.addColorStop(0, theme.vars["--accent-strong"]);
+          grad.addColorStop(1, theme.vars["--accent"]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(i * (barWidth + 2), h - val, barWidth, val);
         }
-        const grad = ctx.createLinearGradient(0, h, 0, 0);
-        grad.addColorStop(0, theme.vars["--accent-strong"]);
-        grad.addColorStop(1, theme.vars["--accent"]);
-        ctx.fillStyle = grad;
-        ctx.fillRect(i * (barWidth + 2), h - val, barWidth, val);
       }
+      drawLoop();
     }
 
     async function loadItems(manual = false) {
@@ -1060,7 +1067,8 @@
 
     function updateNavCounts() {
       document.getElementById("nav-count-all").innerText = allItems.length;
-      document.getElementById("nav-count-audio").innerText = allItems.filter(i => i.type === "audio").length;
+      document.getElementById("nav-count-audio").innerText = allItems.filter(i => i.type === "audio" && !isLargeItem(i)).length;
+      document.getElementById("nav-count-large").innerText = allItems.filter(i => isLargeItem(i)).length;
       document.getElementById("nav-count-favorites").innerText = allItems.filter(i => favorites.has(i.message_id)).length;
       document.getElementById("nav-count-video").innerText = allItems.filter(i => i.type === "video").length;
       document.getElementById("nav-count-message").innerText = allItems.filter(i => i.type === "message").length;
@@ -1136,6 +1144,8 @@
       let items = allItems
         .filter(i => {
           if (selectedCategory !== "All") return (i.category || "General") === selectedCategory;
+          if (navType === "large") return isLargeItem(i);
+          if (navType === "audio") return i.type === "audio" && !isLargeItem(i);
           if (navType === "favorites") return favorites.has(i.message_id);
           return navType === "all" || i.type === navType;
         })
@@ -1144,14 +1154,15 @@
       if (sort === "oldest") items = [...items].reverse();
       else if (sort === "title") items.sort((a, b) => (a.title || a.caption || "").localeCompare(b.title || b.caption || ""));
       else if (sort === "duration") items.sort((a, b) => (b.duration || 0) - (a.duration || 0));
+      else if (sort === "size") items.sort((a, b) => (Number(b.file_size) || 0) - (Number(a.file_size) || 0));
 
       return items;
     }
 
     function playAllVisible(shuffleOrder = false) {
-      const visibleAudio = getFilteredItems().filter(i => i.type === "audio");
+      const visibleAudio = getFilteredItems().filter(i => i.type === "audio" && (!isLargeItem(i) || MTPROTO_URL));
       if (!visibleAudio.length) {
-        showToast("No audio tracks in this view.");
+        showToast("No directly streamable songs in this folder.");
         return;
       }
       let ids = visibleAudio.map(i => i.message_id);
@@ -1170,7 +1181,16 @@
 
       activeItem = item;
       hideToast();
-      const streamUrl = `${WORKER_URL}/stream/${encodeURIComponent(item.file_id)}`;
+
+      const large = isLargeItem(item);
+      if (large && !MTPROTO_URL) {
+        openTgEmbed(item);
+        return;
+      }
+
+      const streamUrl = large && MTPROTO_URL
+        ? `${MTPROTO_URL}/stream/${item.message_id}`
+        : `${WORKER_URL}/stream/${encodeURIComponent(item.file_id)}`;
       const tgUrl = `https://t.me/${TG_CHANNEL}/${item.message_id}`;
 
       if (item.type === "video") {
@@ -1185,10 +1205,12 @@
       }
 
       closeVideo();
-      initVisualizer();
+      startVisualizer();
 
       if (rebuildQueue) {
-        const visibleAudio = getFilteredItems().filter(i => i.type === "audio").map(i => i.message_id);
+        const visibleAudio = getFilteredItems()
+          .filter(i => i.type === "audio" && (!isLargeItem(i) || MTPROTO_URL))
+          .map(i => i.message_id);
         if (visibleAudio.includes(msgId)) {
           queue = visibleAudio;
         } else if (!queue.includes(msgId)) {
@@ -1422,13 +1444,17 @@
       document.getElementById("full-player").classList.add("hidden");
     }
 
-    // Automatic Fallback to Telegram Web Embed Modal for >20MB files
+    // If a track fails because it exceeds 20 MB, classify it into the Large Files folder and open Telegram fallback
     audioPlayer.addEventListener("error", () => {
-      if (activeItem) openTgEmbed(activeItem);
+      if (!audioPlayer.getAttribute("src") || !activeItem) return;
+      markItemAsLarge(activeItem.message_id);
+      openTgEmbed(activeItem);
     });
 
     videoPlayer.addEventListener("error", () => {
-      if (activeItem) openTgEmbed(activeItem);
+      if (!videoPlayer.getAttribute("src") || !activeItem) return;
+      markItemAsLarge(activeItem.message_id);
+      openTgEmbed(activeItem);
     });
 
     audioPlayer.addEventListener("play", () => {
@@ -1507,8 +1533,9 @@
 
       const heroTitle = selectedCategory !== "All"
         ? selectedCategory
+        : navType === "large" ? "Large Files (>20 MB)"
         : navType === "favorites" ? "Liked Songs"
-        : navType === "audio" ? "All Songs"
+        : navType === "audio" ? "Songs (<=20 MB)"
         : navType === "video" ? "Videos"
         : navType === "message" ? "Notes & Links"
         : "All Media";
@@ -1517,13 +1544,16 @@
       const totalSec = items.reduce((sum, i) => sum + (Number(i.duration) || 0), 0);
       const mins = Math.round(totalSec / 60);
 
+      document.getElementById("playlist-badge").innerText = navType === "large" && selectedCategory === "All" ? "Oversized Archive" : "Cloud Playlist";
       document.getElementById("playlist-title").innerText = heroTitle;
       document.getElementById("playlist-cover").className = `w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br ${heroGrad} flex items-center justify-center shrink-0 shadow-2xl border border-white/20 text-3xl sm:text-4xl font-extrabold text-white`;
-      document.getElementById("playlist-cover").innerText = navType === "favorites" && selectedCategory === "All" ? "♥" : heroInitials;
+      document.getElementById("playlist-cover").innerText =
+        navType === "favorites" && selectedCategory === "All" ? "♥" :
+        navType === "large" && selectedCategory === "All" ? "📦" : heroInitials;
       document.getElementById("playlist-meta").innerText = `${items.length} item${items.length === 1 ? "" : "s"} • ~${mins} min total runtime`;
 
       if (!items.length) {
-        feed.innerHTML = `<div class="rounded-2xl th-surface border p-12 text-center text-sm th-muted">No matching tracks or posts found.</div>`;
+        feed.innerHTML = `<div class="rounded-2xl th-surface border p-12 text-center text-sm th-muted">No matching tracks or posts found in this folder.</div>`;
         return;
       }
 
@@ -1531,6 +1561,8 @@
         const isCurrent = activeItem?.message_id === item.message_id;
         const isPlaying = isCurrent && !audioPlayer.paused;
         const isFav = favorites.has(item.message_id);
+        const large = isLargeItem(item);
+        const sizeLabel = fmtBytes(item.file_size);
         const cat = esc(item.category || "General");
         const tgLink = `https://t.me/${TG_CHANNEL}/${item.message_id}`;
 
@@ -1559,15 +1591,19 @@
                   ${isVideo ? "🎬" : initials}
                 </div>
                 <div class="min-w-0">
-                  <div class="text-xs sm:text-sm font-bold truncate ${isCurrent ? "th-accent-text" : "th-text"}">${esc(item.title || "Untitled")}</div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs sm:text-sm font-bold truncate ${isCurrent ? "th-accent-text" : "th-text"}">${esc(item.title || "Untitled")}</span>
+                    ${large ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">${sizeLabel || ">20 MB"}</span>` : ""}
+                  </div>
                   <div class="text-[11px] th-muted truncate">${esc(item.artist || "")}${item.caption ? ` • ${esc(item.caption)}` : ""}</div>
                 </div>
               </div>
 
-              <!-- Category & Format -->
+              <!-- Category, Format & File Size -->
               <div class="hidden sm:flex col-span-3 items-center gap-1.5 min-w-0">
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold th-surface th-muted truncate">${cat}</span>
                 ${fmt ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono th-surface th-dim">${fmt}</span>` : ""}
+                ${sizeLabel && !large ? `<span class="text-[10px] font-mono th-dim">${sizeLabel}</span>` : ""}
               </div>
 
               <!-- Actions & Duration -->
@@ -1575,7 +1611,7 @@
                 <button onclick="toggleFavorite(${item.message_id}, event)" title="Like" class="p-1.5 rounded-lg th-surface-hover text-xs transition ${isFav ? "text-rose-500" : "th-dim opacity-70 group-hover:opacity-100 hover:th-text"}">
                   ${isFav ? "♥" : "♡"}
                 </button>
-                ${!isVideo ? `<button onclick="addToQueue(${item.message_id}, event)" title="Add to queue" class="hidden sm:inline-flex p-1.5 rounded-lg th-surface-hover text-xs th-muted opacity-0 group-hover:opacity-100 hover:th-accent-text transition">+</button>` : ""}
+                ${!isVideo && !large ? `<button onclick="addToQueue(${item.message_id}, event)" title="Add to queue" class="hidden sm:inline-flex p-1.5 rounded-lg th-surface-hover text-xs th-muted opacity-0 group-hover:opacity-100 hover:th-accent-text transition">+</button>` : ""}
                 <a href="${tgLink}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open in Telegram" class="hidden md:inline-flex p-1.5 rounded-lg th-surface-hover text-[11px] th-dim opacity-0 group-hover:opacity-100 hover:th-accent-text transition">↗</a>
                 <span class="text-[11px] font-mono th-muted w-10 text-right">${dur || (isVideo ? "VID" : "--:--")}</span>
               </div>
