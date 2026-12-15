@@ -1,0 +1,13 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "tg-music-worker",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-08",
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true,
+	"triggers": {
+		"crons": ["0 0 */3 * *"]
+	}
+}
